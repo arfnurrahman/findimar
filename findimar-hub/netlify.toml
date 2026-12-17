@@ -1,6 +1,7 @@
 # Konfigurasi Netlify — website statis, tanpa proses build
 # Di Netlify: Base directory = findimar-hub (jika file ini ada di dalam folder findimar-hub)
 [build]
+  base = "findimar-hub"
   publish = "public"
   command = ""
 
