@@ -795,15 +795,40 @@
   </div>
 
   <script>
-    // Desa awal dari URL: ?mitra=desa-genjahan, ?desa=genjahan, atau /desa/genjahan
-    const INITIAL_MITRA = (function () {
+    // ---------------- ALAMAT (URL) WEBSITE ----------------
+    // Netlify   : https://findimar.netlify.app/desa/genjahan
+    // GitHub Pages / subfolder: .../?mitra=genjahan
+    function readMitraFromUrl() {
       const norm = v => String(v || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
       const qs = new URLSearchParams(location.search);
       let v = qs.get('mitra') || qs.get('desa') || '';
       const m = location.pathname.match(/\/desa\/([^\/?#]+)/i);
       if (!v && m) v = decodeURIComponent(m[1]);
       return norm(v);
-    })();
+    }
+    const INITIAL_MITRA = readMitraFromUrl();
+    const USE_PRETTY_URL = /^https?:$/.test(location.protocol) &&
+      !/github\.io$/i.test(location.hostname) &&
+      !/\/findimar-hub\/public\//i.test(location.pathname) &&
+      !/script\.google/i.test(location.hostname);
+    const APP_ROOT = USE_PRETTY_URL ? '/' : location.pathname.replace(/[^\/]*$/, '');
+    let suppressUrlUpdate = false;
+    function setUrlForMitra(mitraId) {
+      if (suppressUrlUpdate || !/^https?:$/.test(location.protocol) || /script\.google/i.test(location.hostname)) return;
+      const slug = String(mitraId || '').replace(/^desa-/, '');
+      const url = slug ? (USE_PRETTY_URL ? '/desa/' + encodeURIComponent(slug) : APP_ROOT + '?mitra=' + encodeURIComponent(slug)) : APP_ROOT;
+      if (location.pathname + location.search === url) return;
+      try { history.pushState({ mitra: mitraId || '' }, '', url); } catch (e) {}
+    }
+    window.addEventListener('popstate', function () {
+      suppressUrlUpdate = true;
+      try {
+        const id = readMitraFromUrl();
+        const hit = id && hubData.mitraList.find(m => m.id === id || m.id === 'desa-' + id);
+        if (hit) openMitra(hit.id);
+        else navigateTo('page-hub-home');
+      } finally { suppressUrlUpdate = false; }
+    });
     const rp = n => new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', minimumFractionDigits:0 }).format(Number(n || 0));
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
@@ -934,6 +959,8 @@
       const desaPages = ['page-mitra-detail', 'page-desa-subpage', 'page-product-detail'];
       const isDesaContext = desaPages.includes(pageId) && activeMitraObj;
       setSiteMode(Boolean(isDesaContext), activeMitraObj);
+      // Alamat di browser ikut berubah: /desa/genjahan saat di website desa, / saat di hub
+      if (pageId !== 'page-cart' && pageId !== 'page-checkout') setUrlForMitra(isDesaContext ? activeMitraId : '');
 
       if (pageId === 'page-mitra-list') renderMitraGrid();
       if (pageId === 'page-cart') renderCart();

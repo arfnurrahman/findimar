@@ -1,0 +1,21 @@
+# netlify.toml di TINGKAT PALING ATAS repository.
+# Memberi tahu Netlify bahwa website ada di folder findimar-hub/public
+[build]
+  base = "findimar-hub"
+  publish = "public"
+  command = ""
+
+[[redirects]]
+  from = "/desa/:slug/:file"
+  to = "/:file"
+  status = 200
+
+[[redirects]]
+  from = "/desa/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

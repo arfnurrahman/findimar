@@ -1,0 +1,6 @@
+# Aturan alamat Netlify (dibaca otomatis dari folder website)
+/desa/:slug/:file   /:file        200
+/desa/config.js     /config.js    200
+/desa/api.js        /api.js       200
+/desa/menuhub.js    /menuhub.js   200
+/desa/*             /index.html   200
