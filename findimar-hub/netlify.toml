@@ -1,0 +1,18 @@
+# Konfigurasi Netlify — website statis, tanpa proses build
+[build]
+  publish = "public"
+  command = ""
+
+# Link cantik per desa: https://namasitus.netlify.app/desa/genjahan
+[[redirects]]
+  from = "/desa/*"
+  to = "/index.html"
+  status = 200
+
+# Selalu ambil versi terbaru file HTML & JS setelah update di GitHub
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

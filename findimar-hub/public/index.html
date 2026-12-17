@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Findimar Ecosystem — Hub Pemberdayaan UMKM & Desa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Penghubung ke backend Google Apps Script (pengganti google.script.run) -->
+  <script src="/config.js"></script>
+  <script src="/api.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins', 'sans-serif'], oswald: ['Oswald', 'sans-serif'] },
+          colors: { forest: '#1e4d2b', pine: '#2D4F32', leaf: '#0d904f', sun: '#EFE842', limebar: '#C5E88A', cream: '#F8FBEA' }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background:#F8FBEA; color:#1f3b24; font-family:'Poppins',sans-serif; transition: background-color .25s ease, color .25s ease; }
+    html.dark body { background:#0f1c14; color:#e6f2ea; }
+    .spa-page { display:none; }
+    .spa-page.active { display:block; animation:fadeIn .25s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .hero-title-bar::after { content:''; display:block; width:88px; height:4px; background:#0d904f; margin:14px auto 0; border-radius:2px; }
+    .btn-primary { background:linear-gradient(135deg,#1e4d2b,#0d904f); color:#fff; font-weight:600; border-radius:999px; transition:.2s; }
+    .btn-primary:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 20px rgba(13,144,79,.28); }
+    .btn-primary:disabled { opacity:.55; cursor:not-allowed; }
+    .btn-outline { border:2px solid #1e4d2b; color:#1e4d2b; background:#fff; font-weight:600; border-radius:999px; transition:.2s; }
+    .btn-outline:hover { background:#1e4d2b; color:#fff; }
+    html.dark .btn-outline { border-color:#4ade80; color:#86efac; background:#16291e; }
+    html.dark .btn-outline:hover { background:#0d904f; color:#fff; border-color:#0d904f; }
+    .card { background:#fff; border:1px solid #d9ebc2; border-radius:20px; box-shadow:0 4px 18px rgba(30,77,43,.05); transition: background-color .25s ease, border-color .25s ease; }
+    html.dark .card { background:#16291e; border-color:#264633; box-shadow:0 6px 22px rgba(0,0,0,.35); }
+    .nav-active { background:#1e4d2b; color:#fff !important; border-radius:999px; }
+    html.dark .nav-active { background:#0d904f; color:#fff !important; }
+    .desa-brand-bar::after { content:''; display:block; width:140px; height:4px; background:#2D4F32; margin:6px auto 0; border-radius:999px; }
+    html.dark .desa-brand-bar::after { background:#4ade80; }
+    .ql-container.ql-snow { height:240px; font-family:'Poppins',sans-serif; background:#fff; color:#1f3b24; border-bottom-left-radius:12px; border-bottom-right-radius:12px; }
+    .ql-toolbar.ql-snow { background:#f4faee; border-top-left-radius:12px; border-top-right-radius:12px; }
+    html.dark input, html.dark select, html.dark textarea { background:#0f1c14; color:#e6f2ea; border-color:#2d523c; }
+    .prose h2, .prose h3 { font-family:'Poppins',sans-serif; font-weight:600; font-size:1.05rem; color:#2D4F32; margin-top:.75rem; margin-bottom:.65rem; }
+    html.dark .prose h2, html.dark .prose h3 { color:#86efac; }
+    .prose p { margin-bottom:.85rem; text-align:justify; line-height:1.8; }
+    .prose ul { list-style:disc; padding-left:1.5rem; margin-bottom:.85rem; }
+    .prose li + li { margin-top:.35rem; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER GLOBAL ADAPTIF: MODE FINDIMAR HUB VS MODE WEBSITE DESA -->
+  <header class="sticky top-0 z-40 bg-[#F8FBEA]/95 dark:bg-[#12241a]/95 backdrop-blur border-b border-green-200/70 dark:border-green-900/60">
+    <!-- HEADER MODE HUB -->
+    <div id="header-hub-inner" class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleDrawer()" class="lg:hidden p-2 rounded-lg hover:bg-green-100/60 dark:hover:bg-green-900/40" aria-label="Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button onclick="navigateTo('page-hub-home')" class="font-oswald text-2xl font-bold tracking-wider text-forest dark:text-green-300">FINDIMAR</button>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+        <button data-nav="page-hub-home" onclick="navigateTo('page-hub-home')" class="px-4 py-2 hover:bg-green-100/60 dark:hover:bg-green-900/40 rounded-full">Halaman Muka</button>
+        <button data-nav="page-materi" onclick="navigateTo('page-materi')" class="px-4 py-2 hover:bg-green-100/60 dark:hover:bg-green-900/40 rounded-full">Materi</button>
+        <button data-nav="page-mitra-list" onclick="navigateTo('page-mitra-list')" class="px-4 py-2 hover:bg-green-100/60 dark:hover:bg-green-900/40 rounded-full">Mitra Kami</button>
+        <button data-nav="page-kolaborasi" onclick="navigateTo('page-kolaborasi')" class="px-4 py-2 hover:bg-green-100/60 dark:hover:bg-green-900/40 rounded-full">Ruang Kolaborasi</button>
+        <button data-nav="page-track-order" onclick="navigateTo('page-track-order')" class="px-4 py-2 hover:bg-green-100/60 dark:hover:bg-green-900/40 rounded-full">Lacak Pesanan</button>
+        <button data-nav="page-ar" onclick="navigateTo('page-ar')" class="px-4 py-2 hover:bg-green-100/60 dark:hover:bg-green-900/40 rounded-full">Augmented Reality</button>
+      </nav>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="p-2 rounded-full hover:bg-green-100/60 dark:hover:bg-green-900/40 text-forest dark:text-green-200">
+          <svg class="icon-moon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="icon-sun hidden w-5 h-5 text-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button onclick="navigateTo('page-admin')" title="Dashboard Admin" class="p-2 rounded-full hover:bg-green-100/60 dark:hover:bg-green-900/40 text-forest dark:text-green-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </button>
+        <button onclick="navigateTo('page-cart')" title="Keranjang" class="p-2 rounded-full hover:bg-green-100/60 dark:hover:bg-green-900/40 text-forest dark:text-green-200 relative">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3a1 1 0 00.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span class="cart-badge-num hidden absolute -top-0.5 -right-0.5 bg-red-600 text-white text-[11px] font-bold px-1.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- HEADER MODE WEBSITE DESA -->
+    <div id="header-desa-inner" class="hidden max-w-7xl mx-auto px-4 h-16 grid grid-cols-3 items-center">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleDrawer()" class="p-2 rounded-lg hover:bg-green-100/60 dark:hover:bg-green-900/40 text-pine dark:text-green-200" aria-label="Menu Desa">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button onclick="navigateTo('page-mitra-list')" title="Kembali ke Findimar Hub" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-green-100/80 dark:bg-green-900/60 text-pine dark:text-green-200 hover:bg-pine hover:text-white transition">← Hub</button>
+      </div>
+
+      <div class="text-center">
+        <button onclick="openMitra(activeMitraId)" id="header-desa-brand" class="font-oswald text-2xl md:text-[26px] font-bold tracking-widest text-pine dark:text-green-300 uppercase desa-brand-bar">GENJAHAN</button>
+      </div>
+
+      <div class="flex items-center justify-end gap-1.5">
+        <button onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="p-2 rounded-full hover:bg-green-100/60 dark:hover:bg-green-900/40 text-pine dark:text-green-200">
+          <svg class="icon-moon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="icon-sun hidden w-5 h-5 text-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button onclick="navigateTo('page-admin')" title="Login Admin Desa" class="p-2 rounded-full hover:bg-green-100/60 dark:hover:bg-green-900/40 text-pine dark:text-green-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </button>
+        <button onclick="navigateTo('page-cart')" title="Keranjang Belanja" class="p-2 rounded-full hover:bg-green-100/60 dark:hover:bg-green-900/40 text-pine dark:text-green-200 relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3a1 1 0 00.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span class="cart-badge-num hidden absolute -top-0.5 -right-0.5 bg-red-600 text-white text-[11px] font-bold px-1.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SLIDE-OUT DRAWER (MENU HUB / MENU DESA) -->
+  <div id="drawer-bg" class="hidden fixed inset-0 bg-black/50 z-50" onclick="toggleDrawer()"></div>
+  <aside id="drawer" class="fixed top-0 left-0 w-72 h-full bg-pine text-white z-50 -translate-x-full transition-transform p-6 overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-white/20 pb-4 mb-6">
+      <span id="drawer-title" class="font-oswald text-2xl tracking-wider uppercase">FINDIMAR HUB</span>
+      <button onclick="toggleDrawer()" class="text-2xl leading-none">&times;</button>
+    </div>
+
+    <!-- Drawer Menu Mode Hub -->
+    <ul id="drawer-hub-menu" class="space-y-4 font-oswald text-lg uppercase tracking-wide">
+      <li><button onclick="navigateTo('page-hub-home');toggleDrawer()" class="w-full text-left hover:text-sun transition">Halaman Muka</button></li>
+      <li><button onclick="navigateTo('page-materi');toggleDrawer()" class="w-full text-left hover:text-sun transition">Materi Literasi</button></li>
+      <li><button onclick="navigateTo('page-mitra-list');toggleDrawer()" class="w-full text-left hover:text-sun transition">Mitra Kami</button></li>
+      <li><button onclick="navigateTo('page-kolaborasi');toggleDrawer()" class="w-full text-left hover:text-sun transition">Ruang Kolaborasi</button></li>
+      <li><button onclick="navigateTo('page-track-order');toggleDrawer()" class="w-full text-left hover:text-sun transition">Lacak Pesanan</button></li>
+      <li><button onclick="navigateTo('page-ar');toggleDrawer()" class="w-full text-left hover:text-sun transition">Augmented Reality</button></li>
+      <li><button onclick="navigateTo('page-admin');toggleDrawer()" class="w-full text-left text-sun">Dashboard Admin</button></li>
+    </ul>
+
+    <!-- Drawer Menu Mode Website Desa -->
+    <ul id="drawer-desa-menu" class="hidden space-y-4 font-oswald text-lg uppercase tracking-wide">
+      <li><button onclick="openMitra(activeMitraId);toggleDrawer()" class="w-full text-left hover:text-sun transition">Beranda Desa</button></li>
+      <li><button onclick="openDesaSubpage('tentang');toggleDrawer()" class="w-full text-left hover:text-sun transition">Tentang Desa</button></li>
+      <li><button onclick="openDesaSubpage('potensi');toggleDrawer()" class="w-full text-left hover:text-sun transition">Potensi Unggulan</button></li>
+      <li><button onclick="openDesaSubpage('informasi');toggleDrawer()" class="w-full text-left hover:text-sun transition">Informasi Publik</button></li>
+      <li><button onclick="goToDesaProducts();toggleDrawer()" class="w-full text-left text-sun">Produk Unggulan Desa</button></li>
+      <li><button onclick="navigateTo('page-track-order');toggleDrawer()" class="w-full text-left hover:text-sun transition">Lacak Pesanan</button></li>
+      <li class="pt-4 border-t border-white/20"><button onclick="navigateTo('page-mitra-list');toggleDrawer()" class="w-full text-left text-sm text-green-200">← Kembali ke Findimar Hub</button></li>
+      <li><button onclick="navigateTo('page-admin');toggleDrawer()" class="w-full text-left text-sm text-sun">Dashboard Admin</button></li>
+    </ul>
+  </aside>
+
+  <main class="flex-grow">
+
+    <!-- 1. HALAMAN MUKA FINDIMAR ECOSYSTEM -->
+    <section id="page-hub-home" class="spa-page active">
+      <div class="bg-gradient-to-br from-forest via-emerald-900 to-leaf text-white py-20 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-white/15 text-xs uppercase tracking-widest mb-4">Digital Hub UMKM & Potensi Desa</span>
+          <h1 class="font-oswald text-4xl md:text-6xl font-bold tracking-wide hero-title-bar">FINDIMAR ECOSYSTEM</h1>
+          <p class="mt-6 text-base md:text-lg text-white/90 max-w-2xl mx-auto">Ekosistem terpadu literasi keuangan, pemasaran digital, pengembangan produk, dan etalase transaksi potensi desa mitra.</p>
+          <div class="flex flex-wrap justify-center gap-3 mt-8">
+            <button onclick="navigateTo('page-mitra-list')" class="px-7 py-3 rounded-full bg-sun text-forest font-bold hover:brightness-95 transition">Jelajahi Mitra Desa</button>
+            <button onclick="navigateTo('page-materi')" class="px-7 py-3 rounded-full border border-white/60 text-white font-semibold hover:bg-white/10 transition">Akses Materi UMKM</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 py-14 space-y-14">
+        <div class="card p-8 md:p-10 text-center">
+          <img id="hub-logo" class="hidden mx-auto max-h-44 mb-6 object-contain" alt="Logo Findimar Ecosystem">
+          <p id="hub-about-text" class="text-justify leading-relaxed text-gray-700 dark:text-gray-200 max-w-4xl mx-auto">
+            Findimar Ecosystem adalah sebuah ekosistem yang bertujuan untuk meningkatkan literasi dalam bidang finansial (keuangan), marketing (pemasaran), dan produk. Ekosistem ini mengintegrasikan berbagai sistem digital guna meningkatkan efisiensi serta efektifitas entitas bisnis melalui web, sosial media, dan aplikasi.
+          </p>
+          <p id="hub-focus-text" class="text-justify leading-relaxed text-gray-700 dark:text-gray-200 max-w-4xl mx-auto mt-4">
+            Saat ini Findimar Ecosystem berfokus pada pemberdayaan UMKM di Daerah Istimewa Yogyakarta dan desa-desa mitra binaan untuk mengangkat potensi lokal serta berkontribusi pada perekonomian mikro dan makro.
+          </p>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+            <div>
+              <h2 class="font-oswald text-3xl font-bold text-forest dark:text-green-300 uppercase">Mitra Desa & Komunitas</h2>
+              <p class="text-sm text-gray-600 dark:text-gray-300">Klik desa mitra untuk masuk ke portal website desa, potensi lokal, dan belanja produk UMKM-nya.</p>
+            </div>
+            <button onclick="navigateTo('page-mitra-list')" class="text-sm font-bold text-leaf dark:text-green-400 hover:underline">Lihat Semua Mitra →</button>
+          </div>
+          <div id="home-mitra-preview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <div>
+          <h2 class="font-oswald text-3xl font-bold text-forest dark:text-green-300 uppercase text-center mb-8">Tim Findimar Ecosystem</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 text-center">
+            <div class="card p-5"><div class="w-16 h-16 mx-auto rounded-full bg-green-100 dark:bg-green-900 text-forest dark:text-green-200 font-oswald text-xl flex items-center justify-center mb-3">AS</div><p class="font-bold text-sm">Dr. Agatha Saputri M.Pd.</p><p class="text-xs text-leaf dark:text-green-400 mt-1">Keuangan</p></div>
+            <div class="card p-5"><div class="w-16 h-16 mx-auto rounded-full bg-green-100 dark:bg-green-900 text-forest dark:text-green-200 font-oswald text-xl flex items-center justify-center mb-3">AZ</div><p class="font-bold text-sm">Dr. R. Andro Zylio Nugraha S.Ak., M.Acc.</p><p class="text-xs text-leaf dark:text-green-400 mt-1">Keuangan UMKM</p></div>
+            <div class="card p-5"><div class="w-16 h-16 mx-auto rounded-full bg-green-100 dark:bg-green-900 text-forest dark:text-green-200 font-oswald text-xl flex items-center justify-center mb-3">CR</div><p class="font-bold text-sm">Caesar Rosyad Achmadi S.E., MBA.</p><p class="text-xs text-leaf dark:text-green-400 mt-1">Pemasaran</p></div>
+            <div class="card p-5"><div class="w-16 h-16 mx-auto rounded-full bg-green-100 dark:bg-green-900 text-forest dark:text-green-200 font-oswald text-xl flex items-center justify-center mb-3">MH</div><p class="font-bold text-sm">Muhammad Harfiansyah Makarim S.E., MBA.</p><p class="text-xs text-leaf dark:text-green-400 mt-1">Manajemen SDM</p></div>
+            <div class="card p-5"><div class="w-16 h-16 mx-auto rounded-full bg-green-100 dark:bg-green-900 text-forest dark:text-green-200 font-oswald text-xl flex items-center justify-center mb-3">AN</div><p class="font-bold text-sm">Arief Nurrahman S.Pd., M.Pd.</p><p class="text-xs text-leaf dark:text-green-400 mt-1">Evaluasi Program</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HALAMAN MATERI -->
+    <section id="page-materi" class="spa-page">
+      <div class="bg-forest text-white py-14 px-4 text-center">
+        <h1 class="font-oswald text-4xl font-bold hero-title-bar">MATERI LITERASI</h1>
+      </div>
+      <div class="max-w-6xl mx-auto px-4 py-10 space-y-10">
+        <div class="card p-6 text-center">
+          <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Unduh modul pelatihan UMKM langsung dari Google Drive Findimar:</p>
+          <div class="flex flex-wrap justify-center gap-4">
+            <a href="https://drive.google.com/drive/folders/1hpsZt2FaS0qkKha7VbX1czAxjjbRAlIP?usp=sharing" target="_blank" class="btn-primary px-8 py-3">Modul Keuangan</a>
+            <a href="https://drive.google.com/drive/folders/1D4jIbDKAVt6J4Wf0CvmN3AcJ-At07Jn_?usp=drive_link" target="_blank" class="btn-primary px-8 py-3">Modul Pemasaran</a>
+            <a href="https://drive.google.com/drive/folders/1Fu2ZuG9C_hXpCKcDuEU9k7Ce6EPquMZ-?usp=drive_link" target="_blank" class="btn-primary px-8 py-3">Modul Produk</a>
+          </div>
+        </div>
+        <div id="materi-videos" class="space-y-10"></div>
+      </div>
+    </section>
+
+    <!-- 3. HALAMAN DIREKTORI MITRA KAMI -->
+    <section id="page-mitra-list" class="spa-page">
+      <div class="bg-forest text-white py-14 px-4 text-center">
+        <h1 class="font-oswald text-4xl font-bold hero-title-bar">MITRA KAMI</h1>
+        <p class="text-white/85 mt-4 text-sm">Pilih desa atau komunitas mitra untuk masuk ke portal website desa dan katalog produk unggulannya.</p>
+      </div>
+      <div class="max-w-6xl mx-auto px-4 py-10">
+        <div class="flex flex-col sm:flex-row gap-3 mb-8">
+          <input id="mitra-search" oninput="renderMitraGrid()" type="search" placeholder="Cari nama desa, lokasi, atau potensi..." class="flex-1 border-2 border-green-200 rounded-full px-5 py-3 bg-white outline-none focus:border-leaf">
+        </div>
+        <div id="mitra-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      </div>
+    </section>
+
+    <!-- 4. BERANDA WEBSITE DESA (HERO BANNER SLIDESHOW GANTI-GANTI + 3 KARTU + PRODUK UNGGULAN) -->
+    <section id="page-mitra-detail" class="spa-page">
+      <!-- HERO BANNER SLIDESHOW -->
+      <div id="mitra-hero-container" onmouseenter="pauseHeroSlider()" onmouseleave="resumeHeroSlider()" class="relative min-h-[460px] md:min-h-[520px] flex items-center overflow-hidden bg-pine text-white group">
+        <!-- Container Slide Gambar Dinamis -->
+        <div id="mitra-hero-slides" class="absolute inset-0 w-full h-full"></div>
+
+        <!-- Overlay Gradien Hijau-Kuning Khas Desa -->
+        <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(105deg, rgba(24,62,34,0.88) 0%, rgba(45,92,46,0.68) 55%, rgba(168,152,58,0.38) 100%);"></div>
+
+        <!-- Tombol Panah Kiri & Kanan (Muncul jika slide > 1) -->
+        <button id="hero-prev-btn" onclick="prevHeroSlide()" aria-label="Slide Sebelumnya" class="hidden absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/30 hover:bg-pine/90 border border-white/30 text-white flex items-center justify-center backdrop-blur-sm transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="hero-next-btn" onclick="nextHeroSlide()" aria-label="Slide Berikutnya" class="hidden absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/30 hover:bg-pine/90 border border-white/30 text-white flex items-center justify-center backdrop-blur-sm transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- Konten Teks Hero -->
+        <div class="relative z-10 max-w-6xl mx-auto w-full px-10 md:px-16 py-16">
+          <span id="mitra-hero-badge" class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-[11px] font-semibold uppercase tracking-widest text-white/95 mb-5">
+            DISCOVER THE BEAUTY OF GENJAHAN
+          </span>
+
+          <h1 class="font-oswald text-5xl sm:text-6xl md:text-7xl font-bold uppercase tracking-tight leading-none text-white">
+            <span id="mitra-hero-title">DESA GENJAHAN</span><span class="text-sun">.</span>
+          </h1>
+
+          <p id="mitra-hero-desc" class="mt-5 max-w-lg text-white/95 text-base md:text-lg leading-relaxed font-normal">
+            Dari akar lokal, tumbuh potensi dan cerita yang membawa desa melangkah lebih jauh.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-6 mt-8">
+            <button onclick="openDesaSubpage('potensi')" class="px-7 py-3 rounded-full bg-[#5C8D3E] hover:bg-[#4e7a33] text-white font-oswald text-sm uppercase tracking-wider font-semibold shadow-lg transition">
+              JELAJAHI POTENSI
+            </button>
+            <button id="btn-hero-shop" onclick="scrollToDesaSection('mitra-products-wrapper')" class="text-sm font-semibold text-white hover:text-sun underline-offset-4 hover:underline transition">
+              Lihat Produk Lokal
+            </button>
+          </div>
+        </div>
+
+        <!-- Indikator Dots Slide (Muncul jika slide > 1) -->
+        <div id="hero-dots" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
+      </div>
+
+      <!-- STRIP HIJAU LIMAU DI BAWAH HERO -->
+      <div class="bg-limebar dark:bg-[#1e3a28] text-pine dark:text-green-200 py-2.5 px-4 text-center border-y border-green-300/60 dark:border-green-800">
+        <p class="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em]">
+          MENGENAL DESA &nbsp;•&nbsp; MENGANGKAT POTENSI &nbsp;•&nbsp; MENDUKUNG PRODUK LOKAL
+        </p>
+      </div>
+
+      <!-- 3 KARTU NAVIGASI DESA (TENTANG DESA, POTENSI UNGGULAN, INFORMASI PUBLIK) -->
+      <div class="max-w-5xl mx-auto px-4 pt-10 pb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div onclick="openDesaSubpage('tentang')" class="group cursor-pointer rounded-2xl p-6 text-center bg-white dark:bg-[#16291e] border border-green-100 dark:border-green-800 shadow-sm hover:bg-pine hover:text-white dark:hover:bg-pine transition duration-200">
+            <h2 class="font-oswald text-xl font-bold uppercase tracking-wide text-pine dark:text-green-300 group-hover:text-white">TENTANG DESA</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-300 group-hover:text-white/90 mt-2 leading-relaxed">Kenali sejarah, wilayah, dan kehidupan masyarakat.</p>
+          </div>
+
+          <div onclick="openDesaSubpage('potensi')" class="group cursor-pointer rounded-2xl p-6 text-center bg-pine text-white border border-pine shadow-md hover:brightness-110 transition duration-200">
+            <h2 class="font-oswald text-xl font-bold uppercase tracking-wide text-white">POTENSI UNGGULAN</h2>
+            <p class="text-xs text-white/90 mt-2 leading-relaxed">Temukan pertanian, UMKM, dan keunggulan lokal.</p>
+          </div>
+
+          <div onclick="openDesaSubpage('informasi')" class="group cursor-pointer rounded-2xl p-6 text-center bg-white dark:bg-[#16291e] border border-green-100 dark:border-green-800 shadow-sm hover:bg-pine hover:text-white dark:hover:bg-pine transition duration-200">
+            <h2 class="font-oswald text-xl font-bold uppercase tracking-wide text-pine dark:text-green-300 group-hover:text-white">INFORMASI PUBLIK</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-300 group-hover:text-white/90 mt-2 leading-relaxed">Ikuti kabar, program, dan aktivitas desa.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KATALOG PRODUK UNGGULAN DESA -->
+      <div id="mitra-products-wrapper" class="max-w-5xl mx-auto px-4 py-10 scroll-mt-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="font-oswald text-3xl md:text-4xl font-bold text-pine dark:text-green-300 tracking-tight">Produk Unggulan Desa</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">Dukung usaha masyarakat dengan memilih produk lokal.</p>
+          </div>
+          <div class="w-full sm:w-64">
+            <input id="desa-prod-search" oninput="renderActiveMitraProducts()" type="search" placeholder="Cari produk desa..." class="w-full border border-green-200 rounded-full px-4 py-2 text-xs bg-white outline-none focus:border-pine">
+          </div>
+        </div>
+
+        <div id="mitra-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      </div>
+    </section>
+
+    <!-- 4B. HALAMAN PROFIL DESA (TENTANG DESA / POTENSI UNGGULAN / INFORMASI PUBLIK — BACKGROUND TERPISAH) -->
+    <section id="page-desa-subpage" class="spa-page relative min-h-[calc(100vh-8rem)] overflow-hidden">
+      <!-- Background Ilustrasi & Peta Wilayah Desa (Diatur terpisah di Dashboard) -->
+      <img id="subpage-bg-img" onerror="handleImgError(this, true)" class="absolute inset-0 w-full h-full object-cover object-center" alt="Peta & Wilayah Desa">
+      <div class="absolute inset-0 bg-gradient-to-r from-[#F8FBEA]/75 via-[#F8FBEA]/35 to-transparent dark:from-[#0f1c14]/90 dark:via-[#0f1c14]/65 dark:to-black/40"></div>
+
+      <div class="relative max-w-6xl mx-auto px-4 py-10 md:py-14">
+        <!-- Navigasi Antar Tab Sub-halaman Desa -->
+        <div class="flex flex-wrap items-center gap-2 mb-6">
+          <button onclick="openMitra(activeMitraId)" class="px-4 py-2 rounded-full text-xs font-bold bg-white/95 dark:bg-[#16291e] text-pine dark:text-green-200 shadow hover:bg-pine hover:text-white transition">← Beranda Desa</button>
+          <button onclick="openDesaSubpage('tentang')" id="subtab-tentang" class="px-4 py-2 rounded-full text-xs font-bold transition">Tentang Desa</button>
+          <button onclick="openDesaSubpage('potensi')" id="subtab-potensi" class="px-4 py-2 rounded-full text-xs font-bold transition">Potensi Unggulan</button>
+          <button onclick="openDesaSubpage('informasi')" id="subtab-informasi" class="px-4 py-2 rounded-full text-xs font-bold transition">Informasi Publik</button>
+        </div>
+
+        <!-- Kartu Konten Utama -->
+        <div class="max-w-2xl rounded-2xl bg-white/95 dark:bg-[#16291e]/95 backdrop-blur-md p-8 md:p-12 shadow-2xl border border-green-100/80 dark:border-green-800">
+          <h1 id="subpage-title" class="font-oswald text-3xl md:text-4xl font-bold uppercase tracking-wide text-pine dark:text-green-300">TENTANG DESA</h1>
+          <div class="h-0.5 w-full bg-pine/80 dark:bg-green-700 my-5"></div>
+          <div id="subpage-body" class="prose max-w-none text-sm md:text-[15px] text-gray-700 dark:text-gray-200"></div>
+
+          <div class="mt-8 pt-5 border-t border-green-100 dark:border-green-800 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="goToDesaProducts()" class="px-6 py-2.5 rounded-full bg-pine hover:bg-forest text-white font-oswald text-xs uppercase tracking-wider font-semibold transition">Lihat Produk Unggulan Desa →</button>
+            <a id="subpage-wa-btn" target="_blank" class="hidden text-xs font-bold text-leaf dark:text-green-400 hover:underline">Hubungi Admin / BUMDes Desa</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HALAMAN RUANG KOLABORASI -->
+    <section id="page-kolaborasi" class="spa-page">
+      <div class="bg-forest text-white py-14 px-4 text-center">
+        <h1 class="font-oswald text-4xl font-bold hero-title-bar">RUANG KOLABORASI</h1>
+      </div>
+      <div class="max-w-4xl mx-auto px-4 py-12">
+        <div class="card p-8 md:p-10 space-y-5 leading-relaxed">
+          <h2 class="font-oswald text-2xl font-bold text-forest dark:text-green-300">Membangun Sinergi untuk UMKM yang Tangguh dan Inovatif</h2>
+          <p>Ruang Kolaborasi adalah wadah terbuka yang mempertemukan pelatih, praktisi, akademisi, dan inovator di bidang <i>digital marketing</i>, pengelolaan keuangan, serta pengembangan produk dengan pelaku UMKM desa mitra.</p>
+          <ul class="list-disc pl-6 space-y-2 text-gray-700 dark:text-gray-200">
+            <li><b>Meningkatkan daya saing UMKM</b> melalui strategi pemasaran digital yang tepat sasaran.</li>
+            <li><b>Menguatkan fondasi keuangan usaha</b> dengan pencatatan dan manajemen keuangan berkelanjutan.</li>
+            <li><b>Mendorong inovasi produk & kemasan lokal</b> agar menembus pasar lebih luas.</li>
+          </ul>
+          <div class="p-5 rounded-2xl bg-green-50 dark:bg-green-900/40 border border-green-200 dark:border-green-800 flex flex-wrap items-center justify-between gap-4 mt-6">
+            <div>
+              <p class="font-bold text-forest dark:text-green-200">Tertarik bergabung sebagai Mitra Desa atau Kolaborator?</p>
+              <p class="text-sm text-gray-600 dark:text-gray-300">WhatsApp: 085801619906 • Email: findimaruny@gmail.com</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="https://wa.me/6285801619906?text=Halo%20Findimar%20Ecosystem,%20saya%20tertarik%20berkolaborasi." target="_blank" class="btn-primary px-5 py-2.5 text-sm">Chat WhatsApp</a>
+              <a href="mailto:findimaruny@gmail.com" class="btn-outline px-5 py-2.5 text-sm">Kirim Email</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DETAIL PRODUK -->
+    <section id="page-product-detail" class="spa-page py-10 px-4">
+      <div class="max-w-5xl mx-auto">
+        <button onclick="openMitra(currentProduct ? currentProduct.mitraId : 'desa-genjahan')" class="mb-6 font-bold text-sm text-pine dark:text-green-300 hover:underline">← Kembali ke Katalog Desa</button>
+        <div class="card overflow-hidden grid grid-cols-1 md:grid-cols-2">
+          <div class="bg-white dark:bg-green-950/60 p-6 flex items-center justify-center">
+            <img id="detail-img" onerror="handleImgError(this, false)" class="max-h-96 object-contain rounded-xl" alt="">
+          </div>
+          <div class="p-8 flex flex-col">
+            <span id="detail-mitra-label" class="text-xs uppercase font-bold text-leaf dark:text-green-400 tracking-widest"></span>
+            <h1 id="detail-name" class="font-oswald text-3xl font-bold mt-1"></h1>
+            <p id="detail-price" class="text-2xl font-bold text-pine dark:text-green-300 mt-2 mb-5"></p>
+            <div class="grid grid-cols-2 gap-3 border-y border-green-100 dark:border-green-900 py-3 mb-5 text-sm">
+              <div><span class="text-gray-500 dark:text-gray-400 block text-xs">Berat</span><strong id="detail-weight"></strong></div>
+              <div><span class="text-gray-500 dark:text-gray-400 block text-xs">Stok</span><strong id="detail-stock"></strong></div>
+            </div>
+            <div class="mb-4">
+              <label class="text-xs font-bold uppercase block mb-1">Pilih Varian Rasa</label>
+              <select id="detail-variant" onchange="onProductOptionChange()" class="w-full border-2 border-pine rounded-xl p-2.5"></select>
+            </div>
+            <div class="mb-4">
+              <label class="text-xs font-bold uppercase block mb-1">Pilih Berat / Kemasan</label>
+              <select id="detail-size" onchange="onProductOptionChange()" class="w-full border-2 border-pine rounded-xl p-2.5"></select>
+            </div>
+            <div class="mb-6">
+              <label class="text-xs font-bold uppercase block mb-1">Jumlah</label>
+              <div class="flex items-center w-32 border-2 border-pine rounded-xl overflow-hidden">
+                <button onclick="changeQty(-1)" class="px-3 py-2 font-bold hover:bg-green-50 dark:hover:bg-green-900">−</button>
+                <input id="detail-qty" type="number" value="1" min="1" class="w-full text-center font-bold outline-none">
+                <button onclick="changeQty(1)" class="px-3 py-2 font-bold hover:bg-green-50 dark:hover:bg-green-900">+</button>
+              </div>
+            </div>
+            <div class="flex gap-3 mt-auto">
+              <button onclick="addToCart()" class="btn-outline flex-1 py-3 text-sm">+ Keranjang</button>
+              <button onclick="if(addToCart()) navigateTo('page-checkout')" class="btn-primary flex-1 py-3 text-sm">Checkout</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              <a id="detail-shopee" target="_blank" class="hidden text-center py-2.5 rounded-xl bg-[#EE4D2D] text-white text-sm font-bold">Beli di Shopee</a>
+              <a id="detail-wa" target="_blank" class="hidden text-center py-2.5 rounded-xl bg-[#168B51] text-white text-sm font-bold">Pesan via WA</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. KERANJANG -->
+    <section id="page-cart" class="spa-page py-10 px-4">
+      <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="font-oswald text-3xl font-bold uppercase">Keranjang Belanja</h1>
+          <button onclick="activeMitraId ? openMitra(activeMitraId) : navigateTo('page-mitra-list')" class="btn-outline px-4 py-2 text-sm">Lanjut Belanja</button>
+        </div>
+        <div id="cart-list" class="space-y-4"></div>
+        <div id="cart-footer" class="hidden card p-6 mt-6 flex flex-wrap justify-between items-center gap-4">
+          <button onclick="clearCart()" class="text-sm text-red-600 font-bold hover:underline">Kosongkan Keranjang</button>
+          <div class="flex items-center gap-4">
+            <strong id="cart-subtotal" class="text-xl text-forest dark:text-green-300"></strong>
+            <button onclick="navigateTo('page-checkout')" class="btn-primary px-7 py-3">Checkout →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CHECKOUT & QRIS -->
+    <section id="page-checkout" class="spa-page py-10 px-4">
+      <div class="max-w-6xl mx-auto">
+        <h1 class="font-oswald text-3xl font-bold uppercase mb-6">Checkout & Pembayaran QRIS</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="space-y-6">
+            <div class="card p-6">
+              <h2 class="font-oswald text-xl font-bold uppercase mb-4">Ringkasan Pesanan</h2>
+              <div id="co-items" class="space-y-3 mb-4 text-sm"></div>
+              <div class="border-t border-green-100 dark:border-green-900 pt-3 space-y-1 text-sm">
+                <div class="flex justify-between"><span>Total Berat</span><strong id="co-weight">0 gram</strong></div>
+                <div class="flex justify-between"><span>Subtotal</span><strong id="co-sub">Rp 0</strong></div>
+                <div class="flex justify-between"><span>Ongkir Estimasi</span><strong id="co-ship">Belum dihitung</strong></div>
+                <div class="flex justify-between text-lg font-bold border-t border-green-100 dark:border-green-900 pt-2 mt-2"><span>Total</span><span id="co-total">Rp 0</span></div>
+              </div>
+            </div>
+            <div class="card p-6">
+              <h2 class="font-oswald text-xl font-bold uppercase mb-4">Alamat Pengiriman</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <input id="c-name" placeholder="Nama penerima *" class="sm:col-span-2 border rounded-xl p-3">
+                <input id="c-phone" placeholder="Nomor HP / WA *" class="border rounded-xl p-3">
+                <input id="c-email" placeholder="Email (opsional)" class="border rounded-xl p-3">
+                <textarea id="c-address" rows="2" placeholder="Alamat lengkap (Jalan, RT/RW, patokan) *" class="sm:col-span-2 border rounded-xl p-3"></textarea>
+                <select id="c-prov" onchange="loadCities()" class="border rounded-xl p-3"><option value="">Memuat provinsi...</option></select>
+                <select id="c-city" onchange="loadDistricts()" disabled class="border rounded-xl p-3"><option value="">Pilih Kota/Kab</option></select>
+                <select id="c-dist" onchange="loadVillages()" disabled class="border rounded-xl p-3"><option value="">Pilih Kecamatan</option></select>
+                <select id="c-vill" onchange="onVillageChange()" disabled class="border rounded-xl p-3"><option value="">Desa/Kel (opsional)</option></select>
+                <input id="c-postal" maxlength="5" placeholder="Kode pos 5 digit *" class="sm:col-span-2 border rounded-xl p-3">
+              </div>
+              <button id="btn-ongkir" onclick="calcShipping()" class="btn-primary w-full py-3 mt-4 text-sm">Hitung Estimasi Ongkir</button>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="card p-6">
+              <h2 class="font-oswald text-xl font-bold uppercase mb-3">Pilih Kurir (Estimasi)</h2>
+              <div id="co-rates" class="space-y-2 text-sm"><p class="text-gray-500 dark:text-gray-400">Isi alamat lalu klik Hitung Estimasi Ongkir.</p></div>
+            </div>
+            <div class="card p-6">
+              <h2 class="font-oswald text-xl font-bold uppercase mb-3">Pembayaran QRIS BUMDes / Mitra</h2>
+              <div id="co-qris-box" class="hidden mb-4 p-4 rounded-xl bg-green-50 dark:bg-green-950/60 border border-green-200 dark:border-green-800 text-center"></div>
+              <button id="btn-pay" onclick="submitOrder()" disabled class="btn-primary w-full py-3.5">Buat Pesanan & Tampilkan QRIS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. LACAK PESANAN -->
+    <section id="page-track-order" class="spa-page py-12 px-4">
+      <div class="max-w-2xl mx-auto card p-8">
+        <h1 class="font-oswald text-3xl font-bold uppercase mb-2">Lacak Pesanan</h1>
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-5">Masukkan Nomor Pesanan dan Nomor HP yang digunakan saat checkout.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <input id="tr-id" placeholder="Contoh: GEN-D81313A2" class="border-2 border-green-200 rounded-xl p-3">
+          <input id="tr-phone" placeholder="Nomor HP" class="border-2 border-green-200 rounded-xl p-3">
+        </div>
+        <button onclick="doTrackOrder()" class="btn-primary w-full py-3">Cek Status</button>
+        <div id="tr-result" class="mt-6"></div>
+      </div>
+    </section>
+
+    <!-- 9B. HALAMAN AUGMENTED REALITY -->
+    <section id="page-ar" class="spa-page">
+      <div class="bg-forest text-white py-14 px-4 text-center">
+        <h1 class="font-oswald text-4xl font-bold hero-title-bar">AUGMENTED REALITY</h1>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 py-10">
+        <!-- Card Utama Berisi Teks Edukasi & Kotak-Kotak Gambar AR -->
+        <div class="card p-6 sm:p-8 md:p-10">
+          <!-- Teks Informasi Edukasi di Atas Kotak-Kotak (Bisa Diedit Admin) -->
+          <div class="max-w-3xl mx-auto text-center mb-8">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-green-100 dark:bg-green-900/60 text-forest dark:text-green-300 text-[11px] font-bold uppercase tracking-widest mb-2.5">Media Edukasi Interaktif</span>
+            <h2 id="ar-edu-title" class="font-oswald text-2xl md:text-3xl font-bold text-forest dark:text-green-300 uppercase tracking-wide">Edukasi Interaktif Augmented Reality (AR)</h2>
+            <p id="ar-edu-desc" class="mt-3 text-sm md:text-[15px] text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">Halaman ini merupakan media edukasi interaktif Findimar Ecosystem berbasis teknologi Augmented Reality. Pilih dan arahkan kamera perangkat Anda pada gambar marker di bawah ini setelah menekan tombol Mulai Scan untuk mempelajari informasi secara visual 3D.</p>
+          </div>
+
+          <!-- Grid Kotak-Kotak Gambar AR yang Diupload Admin -->
+          <div id="ar-boxes-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5"></div>
+        </div>
+
+        <!-- Tombol Mulai Scan di Bawah Kotak-Kotak -->
+        <div class="mt-8 text-center">
+          <a href="https://ar-findimar.netlify.app/" target="_blank" rel="noopener noreferrer" class="btn-primary inline-flex items-center justify-center gap-3 px-10 py-4 text-base md:text-lg font-oswald uppercase tracking-wider shadow-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9V6a3 3 0 013-3h3M21 9V6a3 3 0 00-3-3h-3M3 15v3a3 3 0 003 3h3M21 15v3a3 3 0 01-3 3h-3M7 12h10"/></svg>
+            <span>Mulai Scan</span>
+          </a>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-2.5">Klik tombol di atas untuk membuka pemindai AR di <b>arfindimar.netlify.app</b></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. LOGIN ADMIN -->
+    <section id="page-login" class="spa-page py-14 px-4">
+      <div class="max-w-md mx-auto card p-8">
+        <h1 class="font-oswald text-3xl font-bold uppercase text-center mb-6">Login Admin Hub / Desa</h1>
+        <input id="l-user" placeholder="Username" class="w-full border-2 border-green-200 rounded-xl p-3 mb-3">
+        <input id="l-pass" type="password" placeholder="Password" class="w-full border-2 border-green-200 rounded-xl p-3 mb-5">
+        <button id="btn-login" onclick="doLogin()" class="btn-primary w-full py-3">Masuk Dashboard</button>
+      </div>
+    </section>
+
+    <!-- 11. DASHBOARD ADMIN MULTI-MITRA & DESA -->
+    <section id="page-admin" class="spa-page py-10 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-8 border-b border-green-200 dark:border-green-900 pb-4">
+          <div>
+            <h1 class="font-oswald text-3xl font-bold uppercase">Dashboard Findimar</h1>
+            <p id="adm-role-label" class="text-sm text-leaf dark:text-green-400 font-semibold"></p>
+          </div>
+          <div class="flex items-center gap-3">
+            <select id="adm-mitra-select" onchange="onAdminMitraChange()" class="hidden border-2 border-forest rounded-full px-4 py-2 text-sm font-bold bg-white"></select>
+            <button onclick="openMitra(adminMitraTarget)" class="btn-outline px-4 py-1.5 text-xs">Lihat Website Desa</button>
+            <button onclick="doLogout()" class="text-sm font-bold text-red-600 hover:underline">Logout</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div class="space-y-2">
+            <button id="atab-mitra" onclick="switchAdmTab('mitra')" class="hidden w-full text-left px-4 py-3 rounded-xl font-bold border bg-white dark:bg-[#16291e]">Kelola Mitra Desa (Super)</button>
+            <button id="atab-cms" onclick="switchAdmTab('cms')" class="w-full text-left px-4 py-3 rounded-xl font-bold border bg-forest text-white">Profil & CMS Desa</button>
+            <button id="atab-prod" onclick="switchAdmTab('prod')" class="w-full text-left px-4 py-3 rounded-xl font-bold border bg-white dark:bg-[#16291e]">Kelola Produk UMKM</button>
+            <button id="atab-ord" onclick="switchAdmTab('ord')" class="w-full text-left px-4 py-3 rounded-xl font-bold border bg-white dark:bg-[#16291e]">Pesanan Masuk</button>
+            <button id="atab-rep" onclick="switchAdmTab('rep')" class="w-full text-left px-4 py-3 rounded-xl font-bold border bg-white dark:bg-[#16291e]">Laporan & PDF</button>
+            <button id="atab-qris" onclick="switchAdmTab('qris')" class="w-full text-left px-4 py-3 rounded-xl font-bold border bg-white dark:bg-[#16291e]">Pengaturan QRIS</button>
+            <button id="atab-ar" onclick="switchAdmTab('ar')" class="hidden w-full text-left px-4 py-3 rounded-xl font-bold border bg-white dark:bg-[#16291e]">Augmented Reality</button>
+          </div>
+
+          <div class="lg:col-span-3 space-y-6">
+            <div id="apanel-mitra" class="hidden card p-6 space-y-3">
+              <h2 class="font-oswald text-2xl font-bold">Tambah / Edit Mitra Desa</h2>
+              <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                <input id="m-id" placeholder="ID Mitra (misal: desa-sumber)" class="border rounded-xl p-2.5">
+                <input id="m-nama" placeholder="Nama Desa / Mitra *" class="border rounded-xl p-2.5">
+                <input id="m-kat" placeholder="Kategori (misal: Desa Wisata & UMKM)" class="border rounded-xl p-2.5">
+                <input id="m-lok" placeholder="Lokasi (Kecamatan, Kabupaten)" class="border rounded-xl p-2.5">
+                <select id="m-tipe" class="border rounded-xl p-2.5"><option value="commerce">Desa + Toko Transaksi</option><option value="profil">Profil Komunitas</option></select>
+                <input id="m-wa" placeholder="No WA BUMDes / Admin (628...)" class="border rounded-xl p-2.5">
+                <textarea id="m-cover" rows="2" placeholder="URL Gambar Slide Hero Banner (1 link per baris)" class="sm:col-span-2 border rounded-xl p-2.5"></textarea>
+                <input id="m-profil-bg" placeholder="URL Gambar Background Halaman Profil Desa (Tentang/Potensi/Info)" class="sm:col-span-2 border rounded-xl p-2.5">
+                <input id="m-pot" placeholder="Potensi singkat" class="sm:col-span-2 border rounded-xl p-2.5">
+                <textarea id="m-desc" rows="2" placeholder="Subjudul Hero Banner Desa" class="sm:col-span-2 border rounded-xl p-2.5"></textarea>
+              </div>
+              <button onclick="saveMitra()" class="btn-primary px-6 py-2.5 text-sm">Simpan Mitra</button>
+            </div>
+
+            <div id="apanel-cms" class="card p-6 space-y-6">
+              <div>
+                <h2 class="font-oswald text-2xl font-bold mb-1">Pengaturan Banner & Identitas Desa</h2>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Slide Hero Banner beranda dan gambar background halaman Profil Desa (Tentang Desa, Potensi & Informasi Publik) diatur secara terpisah.</p>
+
+                <div class="space-y-5 text-sm">
+                  <!-- BAGIAN 1: SLIDE HERO BANNER BERANDA (BISA BANYAK / GANTI-GANTI) -->
+                  <div class="p-4 rounded-2xl bg-green-50/70 dark:bg-green-950/40 border border-green-200/80 dark:border-green-800/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <label class="block font-bold text-pine dark:text-green-300">1. Gambar Slide Hero Banner Beranda Desa (Bisa Ganti-Ganti)</label>
+                        <span class="text-[11px] text-gray-500 dark:text-gray-400">Tambahkan 2 atau lebih foto pemandangan/kegiatan desa agar berganti otomatis di halaman depan.</span>
+                      </div>
+                      <button type="button" onclick="addHeroSlideInput('')" class="px-3.5 py-1.5 rounded-full bg-pine hover:bg-forest text-white text-xs font-semibold transition">+ Tambah Slide</button>
+                    </div>
+                    <div id="hero-slide-inputs" class="space-y-2.5"></div>
+                  </div>
+
+                  <!-- BAGIAN 2: GAMBAR BACKGROUND HALAMAN PROFIL DESA (TERPISAH DARI HERO BANNER) -->
+                  <div class="p-4 rounded-2xl bg-amber-50/60 dark:bg-green-950/30 border border-amber-200/80 dark:border-green-800/80 space-y-2">
+                    <label for="dc-profil-bg" class="block font-bold text-pine dark:text-green-300">2. Gambar Background Halaman Profil Desa (Tentang Desa, Potensi & Informasi Publik)</label>
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400">Khusus untuk latar belakang halaman Tentang Desa, Potensi Unggulan, dan Informasi Publik (misalnya gambar Peta Wilayah Desa). Tidak tampil di slide banner depan.</p>
+                    <div class="flex items-center gap-3">
+                      <input id="dc-profil-bg" oninput="previewProfilBgThumb()" placeholder="Tempel URL gambar peta / profil desa (link Google Drive atau URL langsung)" class="flex-1 border rounded-xl p-2.5 bg-white">
+                      <img id="dc-profil-bg-prev" onerror="handleImgError(this, true)" class="w-16 h-11 rounded-lg object-cover border border-green-200 bg-white shrink-0" alt="Preview Profil">
+                    </div>
+                  </div>
+
+                  <!-- BAGIAN 3: IDENTITAS & TEKS HERO -->
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-gray-300">Tagline Potensi Desa</label>
+                      <input id="dc-pot" placeholder="Contoh: Pertanian, UMKM & Desa Wisata" class="w-full border rounded-xl p-2.5">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-gray-300">WhatsApp BUMDes / Admin Desa</label>
+                      <input id="dc-wa" placeholder="Contoh: 62895363042778" class="w-full border rounded-xl p-2.5">
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-gray-300">Kalimat Subjudul di Hero Banner Desa</label>
+                      <textarea id="dc-desc" rows="2" placeholder="Kalimat singkat yang tampil di bawah judul DESA GENJAHAN." class="w-full border rounded-xl p-2.5"></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <button onclick="saveDesaBannerSettings()" class="btn-primary px-6 py-2.5 text-xs mt-4">Simpan Pengaturan Banner & Profil Desa</button>
+              </div>
+
+              <div class="border-t border-green-100 dark:border-green-900 pt-5 space-y-4">
+                <h2 class="font-oswald text-2xl font-bold">Editor Halaman Tentang Desa, Potensi & Informasi Publik</h2>
+                <select id="cms-key" onchange="loadCmsToQuill()" class="w-full border rounded-xl p-2.5">
+                  <option value="tentang">Tentang Desa</option>
+                  <option value="potensi">Potensi Unggulan</option>
+                  <option value="informasi">Informasi Publik</option>
+                </select>
+                <div id="quill-editor"></div>
+                <button onclick="saveCms()" class="btn-primary px-6 py-2.5 text-sm">Simpan Konten Halaman</button>
+              </div>
+            </div>
+
+            <div id="apanel-prod" class="hidden card p-6 space-y-4">
+              <h2 class="font-oswald text-2xl font-bold">Kelola Produk UMKM Desa</h2>
+              <input type="hidden" id="p-id">
+              <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                <input id="p-name" placeholder="Nama Produk *" class="border rounded-xl p-2.5">
+                <input id="p-price" type="hidden">
+                <input id="p-stock" type="hidden">
+                <div class="sm:col-span-2 space-y-1">
+                  <label class="block text-sm font-bold" for="p-var">Varian Rasa (pisahkan dengan koma)</label>
+                  <input id="p-var" placeholder="Contoh: Original, Balado, Pedas, Keju" class="w-full border rounded-xl p-2.5">
+                  <p class="text-xs text-gray-500">Opsional. Jika produk memiliki beberapa rasa, tuliskan semuanya dan pisahkan dengan tanda koma (,).</p>
+                </div>
+                <input id="p-weight" type="hidden">
+                <div class="sm:col-span-2 rounded-2xl border border-green-200 dark:border-green-800 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div><h3 class="font-bold">Pilihan Berat, Harga & Stok Produk</h3><p class="text-xs text-gray-500">Tambahkan lebih dari satu ukuran. Stok diisi per ukuran. Contoh: 150 gram, 250 gram, 500 gram.</p></div>
+                    <button type="button" onclick="addProductWeightRow()" class="btn-outline px-4 py-2 text-xs">+ Tambah Berat</button>
+                  </div>
+                  <div class="hidden sm:grid grid-cols-[1fr_1fr_0.8fr_0.35fr] gap-2 text-xs font-bold text-gray-500"><span>Berat (gram)</span><span>Harga (Rp)</span><span>Stok *</span><span>Aksi</span></div>
+                  <p class="text-[11px] text-gray-500">Jika ada beberapa rasa, semua rasa dengan berat yang sama memakai stok ukuran tersebut.</p>
+                  <div id="p-weight-rows" class="space-y-2"></div>
+                </div>
+                <input id="p-img" placeholder="URL Gambar (bisa link Google Drive)" class="border rounded-xl p-2.5">
+                <input id="p-shopee" placeholder="Link Shopee (opsional)" class="border rounded-xl p-2.5">
+                <input id="p-wa" placeholder="No/Link WhatsApp (opsional)" class="border rounded-xl p-2.5">
+              </div>
+              <div class="flex gap-2">
+                <button onclick="saveProd()" class="btn-primary px-6 py-2.5 text-sm">Simpan Produk</button>
+                <button onclick="resetProdForm()" class="btn-outline px-5 py-2.5 text-sm">Reset</button>
+              </div>
+              <div id="adm-prod-list" class="divide-y divide-green-100 dark:divide-green-900 pt-4 text-sm"></div>
+            </div>
+
+            <div id="apanel-ord" class="hidden card p-6 space-y-4">
+              <div class="flex justify-between items-center">
+                <h2 class="font-oswald text-2xl font-bold">Pesanan Masuk</h2>
+                <button onclick="loadAdminOrders()" class="btn-outline px-4 py-1.5 text-xs">Refresh</button>
+              </div>
+              <div id="adm-ord-list" class="space-y-3 text-sm"></div>
+            </div>
+
+            <div id="apanel-rep" class="hidden card p-6 space-y-4">
+              <h2 class="font-oswald text-2xl font-bold">Laporan Penjualan Bulanan</h2>
+              <div class="flex flex-wrap gap-3">
+                <input id="rep-month" type="month" class="border rounded-xl p-2.5">
+                <button onclick="loadReport()" class="btn-primary px-5 py-2.5 text-sm">Tampilkan</button>
+                <button onclick="downloadPdf()" class="btn-outline px-5 py-2.5 text-sm">Unduh PDF</button>
+              </div>
+              <div id="rep-box" class="text-sm"></div>
+            </div>
+
+            <div id="apanel-qris" class="hidden card p-6 space-y-4">
+              <h2 class="font-oswald text-2xl font-bold">Pengaturan QRIS Statis BUMDes / Mitra</h2>
+              <input id="q-file" type="file" accept="image/png,image/jpeg,image/webp" class="w-full border rounded-xl p-2.5 text-sm">
+              <img id="q-prev" class="hidden max-h-60 rounded-xl border p-2 bg-white" alt="QRIS">
+              <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                <input id="q-name" placeholder="Nama Merchant QRIS *" class="border rounded-xl p-2.5">
+                <input id="q-num" placeholder="Nomor Referensi / Rekening" class="border rounded-xl p-2.5">
+              </div>
+              <button onclick="saveQris()" class="btn-primary px-6 py-2.5 text-sm">Simpan QRIS</button>
+            </div>
+
+            <!-- PANEL ADMIN AUGMENTED REALITY (KHUSUS SUPER ADMIN) -->
+            <div id="apanel-ar" class="hidden card p-6 space-y-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <h2 class="font-oswald text-2xl font-bold">Pengaturan Halaman Augmented Reality (AR)</h2>
+                  <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wider">Khusus Super Admin</span>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Edit teks informasi edukasi di atas kotak-kotak dan tambah atau hapus kotak gambar AR secara fleksibel sesuai kebutuhan.</p>
+              </div>
+
+              <!-- 1. Editor Teks Informasi Edukasi -->
+              <div class="p-4 rounded-2xl bg-green-50/70 dark:bg-green-950/40 border border-green-200/80 dark:border-green-800/80 space-y-3 text-sm">
+                <h3 class="font-bold text-pine dark:text-green-300">1. Teks Edukasi (Tampil di Atas Kotak-Kotak)</h3>
+                <div>
+                  <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-gray-300">Judul Informasi Edukasi</label>
+                  <input id="ar-adm-title" placeholder="Contoh: Edukasi Interaktif Augmented Reality (AR)" class="w-full border rounded-xl p-2.5 bg-white">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-gray-300">Deskripsi / Penjelasan Edukasi</label>
+                  <textarea id="ar-adm-desc" rows="3" placeholder="Tuliskan penjelasan bahwa halaman ini berfungsi sebagai media edukasi..." class="w-full border rounded-xl p-2.5 bg-white"></textarea>
+                </div>
+                <button id="btn-save-ar-text" onclick="saveArEduText()" class="btn-primary px-6 py-2.5 text-xs">Simpan Teks Edukasi</button>
+              </div>
+
+              <!-- 2. Upload & Kelola Gambar Kotak AR (Fleksibel Tanpa Batas) -->
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 class="font-bold text-sm text-pine dark:text-green-300">2. Kelola Kotak Gambar AR (<span id="ar-slot-count-label">0</span> Kotak)</h3>
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400">Tambahkan kotak gambar sebanyak yang diinginkan atau hapus kotak yang tidak diperlukan.</p>
+                  </div>
+                  <button type="button" onclick="addArBoxSlot()" class="px-4 py-2 rounded-full bg-pine hover:bg-forest text-white text-xs font-bold shadow-sm transition">
+                    + Tambah Kotak AR
+                  </button>
+                </div>
+                <div id="ar-admin-slots" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER ADAPTIF -->
+  <footer id="footer-hub" class="bg-forest text-white py-8 px-4 mt-16 text-center text-sm">
+    <p class="font-oswald text-xl tracking-wider">FINDIMAR ECOSYSTEM</p>
+    <p class="text-white/75 mt-1">Ekosistem Literasi Keuangan, Pemasaran Digital, dan Potensi Desa • Terimakasih, Sanggar Belajar Pantai Dalam Malaysia</p>
+  </footer>
+
+  <footer id="footer-desa" class="hidden bg-pine text-white py-10 px-4 mt-12 text-center">
+    <p id="footer-desa-title" class="font-oswald text-2xl md:text-3xl font-bold uppercase tracking-wide">DESA GENJAHAN, PONJONG, GUNUNGKIDUL, DIY</p>
+    <p id="footer-desa-motto" class="text-white/85 text-xs md:text-sm mt-2">Mangan opo sing ditandur, nandur opo sing dipangan.</p>
+    <button onclick="navigateTo('page-mitra-list')" class="mt-4 inline-block text-[11px] text-green-200/80 hover:text-sun underline underline-offset-4">Bagian dari Findimar Ecosystem Hub</button>
+  </footer>
+
+  <!-- MODAL PREVIEW GAMBAR AR -->
+  <div id="modal-ar-preview" onclick="if(event.target===this)this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#16291e] rounded-2xl p-5 max-w-lg w-full text-center space-y-4 border border-green-200 dark:border-green-800 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="ar-prev-title" class="font-oswald text-xl font-bold text-pine dark:text-green-300 uppercase">Gambar Marker AR</h3>
+        <button onclick="document.getElementById('modal-ar-preview').classList.add('hidden')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-green-900 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-green-100 flex items-center justify-center">
+        <img id="ar-prev-img" class="max-h-[60vh] w-auto object-contain rounded-lg" alt="Preview AR">
+      </div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="https://ar-findimar.netlify.app/" target="_blank" rel="noopener noreferrer" class="btn-primary px-6 py-2.5 text-sm">Mulai Scan di arfindimar.netlify.app →</a>
+        <button onclick="document.getElementById('modal-ar-preview').classList.add('hidden')" class="btn-outline px-5 py-2.5 text-sm">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALERT -->
+  <div id="modal-alert" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#16291e] rounded-2xl p-6 max-w-sm w-full text-center space-y-4 border border-green-100 dark:border-green-800">
+      <p id="alert-text" class="text-sm font-medium text-gray-800 dark:text-gray-100"></p>
+      <button onclick="document.getElementById('modal-alert').classList.add('hidden')" class="btn-primary w-full py-2.5 text-sm">OK</button>
+    </div>
+  </div>
+
+  <script>
+    // Desa awal dari URL: ?mitra=desa-genjahan, ?desa=genjahan, atau /desa/genjahan
+    const INITIAL_MITRA = (function () {
+      const norm = v => String(v || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+      const qs = new URLSearchParams(location.search);
+      let v = qs.get('mitra') || qs.get('desa') || '';
+      const m = location.pathname.match(/\/desa\/([^\/?#]+)/i);
+      if (!v && m) v = decodeURIComponent(m[1]);
+      return norm(v);
+    })();
+    const rp = n => new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', minimumFractionDigits:0 }).format(Number(n || 0));
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    const FALLBACK_HERO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e4d2b"/><stop offset="60%" stop-color="#2D4F32"/><stop offset="100%" stop-color="#5C8D3E"/></linearGradient></defs>' +
+      '<rect width="1400" height="600" fill="url(#g)"/>' +
+      '<path d="M0,450 Q350,340 700,430 T1400,390 L1400,600 L0,600 Z" fill="#14381f" opacity="0.55"/>' +
+      '<path d="M0,510 Q450,430 900,500 T1400,470 L1400,600 L0,600 Z" fill="#0d2615" opacity="0.7"/>' +
+      '</svg>'
+    );
+    const FALLBACK_PROD_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+      '<rect width="800" height="600" fill="#f1f8e9"/>' +
+      '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#2D4F32" font-family="sans-serif" font-weight="bold" font-size="24">Produk Unggulan Desa</text>' +
+      '</svg>'
+    );
+    const DEFAULT_DESA_COVER = 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80';
+
+    function handleImgError(imgEl, isHero) {
+      if (!imgEl || imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      imgEl.src = isHero ? FALLBACK_HERO_SVG : FALLBACK_PROD_SVG;
+    }
+
+    function imgUrl(raw, isHero) {
+      const v = String(raw || '').trim();
+      if (!v || /placehold\.co/i.test(v)) return isHero ? DEFAULT_DESA_COVER : FALLBACK_PROD_SVG;
+      const m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*?id=)([a-zA-Z0-9_-]+)/);
+      return m ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(m[1]) + '&sz=w1400') : v;
+    }
+
+    const DEFAULT_DESA_CONTENT = {
+      'desa-genjahan': {
+        tentang: '<h3>Tentang Desa Genjahan</h3><p>Desa Genjahan merupakan salah satu desa yang terletak di Kecamatan Ponjong, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta. Desa ini dikenal dengan potensi alamnya yang kaya serta masyarakat yang menjunjung tinggi nilai gotong royong dan kearifan lokal. Wilayah Genjahan memiliki kontur perbukitan khas karst Gunungkidul, dengan lahan pertanian yang menjadi sumber penghidupan utama warganya. Selain sektor pertanian, warga juga aktif dalam peternakan, kerajinan rakyat, dan pengembangan usaha mikro. Desa Genjahan memiliki Badan Usaha Milik Desa dengan nama BUMDES AMANAH yang mengelola Desa Wisata Genjahan. Keindahan alam serta potensi budaya yang dimiliki menjadikan Genjahan sebagai desa yang terus berkembang dalam sektor pariwisata lokal berbasis masyarakat. Pemerintah desa berkomitmen untuk membangun infrastruktur, meningkatkan kesejahteraan masyarakat, serta mendorong partisipasi aktif warga dalam pembangunan berkelanjutan. Dengan semangat kebersamaan dan visi menuju desa mandiri, Genjahan terus melangkah maju sebagai bagian penting dari kemajuan Gunungkidul.</p>',
+        potensi: '<h3>Potensi Unggulan Desa Genjahan</h3><p>Desa Genjahan memiliki beragam potensi lokal yang dikelola secara berkelanjutan oleh masyarakat dan <b>BUMDES AMANAH</b>:</p><ul><li><b>Pertanian & Biochar Organik:</b> Pengelolaan lahan pertanian ramah lingkungan serta produksi <i>Biochar</i> dan <i>Asap Cair</i> untuk meningkatkan kesuburan tanah karst.</li><li><b>Olahan Pangan & Tepung Lokal:</b> Inovasi produk bernilai tambah tinggi seperti <i>Tepung Kacang Koro Pedang</i>, <i>Tepung Sancha Inchi</i>, <i>Tepung Pisang</i>, <i>Keripik Pisang</i>, dan <i>Keripik Bayam</i>.</li><li><b>Peternakan & Herbal Tradisional:</b> Produksi <i>Telur Asin</i> berkualitas serta minuman herbal instan <i>Jahe</i> dan <i>Jamu Kunyit</i> khas Gunungkidul.</li><li><b>Desa Wisata Genjahan:</b> Wisata alam perbukitan karst, edukasi pertanian, dan pelestarian budaya masyarakat Ponjong.</li></ul>',
+        informasi: '<h3>Informasi Publik & Program Desa</h3><p><b>Digitalisasi Pemasaran Produk Unggulan Desa Genjahan:</b> Masyarakat dan pengunjung kini dapat melihat katalog lengkap serta memesan produk UMKM warga Desa Genjahan secara langsung melalui portal resmi desa dengan dukungan pembayaran QRIS BUMDES AMANAH dan pengiriman ke seluruh wilayah Indonesia.</p><p><b>Layanan Masyarakat & BUMDes:</b> Untuk informasi kemitraan wisata, pemesanan partai besar, maupun layanan administrasi publik, silakan hubungi Sekretariat Pemerintah Desa Genjahan atau admin BUMDES AMANAH.</p>'
+      }
+    };
+
+    function callServer(fn, args, ok, fail) {
+      google.script.run.withSuccessHandler(ok || function(){}).withFailureHandler(fail || function(e){ notify(e.message || 'Terjadi kesalahan server.'); })[fn].apply(google.script.run, args || []);
+    }
+
+    function notify(msg) { document.getElementById('alert-text').innerText = msg; document.getElementById('modal-alert').classList.remove('hidden'); }
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('-translate-x-full'); document.getElementById('drawer-bg').classList.toggle('hidden'); }
+
+    // DARK MODE
+    function initDarkMode() {
+      const saved = localStorage.getItem('findimar_dark_mode') === '1';
+      document.documentElement.classList.toggle('dark', saved);
+      syncDarkIcons(saved);
+    }
+    function toggleDarkMode() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('findimar_dark_mode', isDark ? '1' : '0');
+      syncDarkIcons(isDark);
+    }
+    function syncDarkIcons(isDark) {
+      document.querySelectorAll('.icon-moon').forEach(el => el.classList.toggle('hidden', isDark));
+      document.querySelectorAll('.icon-sun').forEach(el => el.classList.toggle('hidden', !isDark));
+    }
+
+    // STATE GLOBAL
+    let hubData = { settings:{}, mitraList:[], products:[], contentByMitra:{} };
+    let activeMitraId = '', currentProduct = null, quill = null;
+    let cart = JSON.parse(localStorage.getItem('findimar_cart_v1') || '[]');
+    let quoteId = '', rateId = '', rates = [], villagesCache = [];
+    let session = JSON.parse(sessionStorage.getItem('findimar_admin_session') || 'null');
+    let adminMitraTarget = 'desa-genjahan';
+
+    // STATE HERO SLIDESHOW
+    let heroSlides = [];
+    let heroSlideIdx = 0;
+    let heroTimer = null;
+    let heroPaused = false;
+
+    function shortDesaTitle(nama) {
+      return String(nama || 'DESA').replace(/^desa\s+/i, '').trim().toUpperCase();
+    }
+
+    function setSiteMode(isDesaMode, mitraObj) {
+      const hHub = document.getElementById('header-hub-inner');
+      const hDesa = document.getElementById('header-desa-inner');
+      const dHub = document.getElementById('drawer-hub-menu');
+      const dDesa = document.getElementById('drawer-desa-menu');
+      const fHub = document.getElementById('footer-hub');
+      const fDesa = document.getElementById('footer-desa');
+
+      if (isDesaMode && mitraObj) {
+        hHub.classList.add('hidden');
+        hDesa.classList.remove('hidden');
+        document.getElementById('header-desa-brand').innerText = shortDesaTitle(mitraObj.nama);
+
+        dHub.classList.add('hidden');
+        dDesa.classList.remove('hidden');
+        document.getElementById('drawer-title').innerText = shortDesaTitle(mitraObj.nama);
+
+        fHub.classList.add('hidden');
+        fDesa.classList.remove('hidden');
+        const locStr = mitraObj.lokasi ? (mitraObj.nama + ', ' + mitraObj.lokasi) : 'DESA GENJAHAN, PONJONG, GUNUNGKIDUL, DIY';
+        document.getElementById('footer-desa-title').innerText = locStr.toUpperCase();
+        document.getElementById('footer-desa-motto').innerText = mitraObj.motto || 'Mangan opo sing ditandur, nandur opo sing dipangan.';
+      } else {
+        hDesa.classList.add('hidden');
+        hHub.classList.remove('hidden');
+
+        dDesa.classList.add('hidden');
+        dHub.classList.remove('hidden');
+        document.getElementById('drawer-title').innerText = 'FINDIMAR HUB';
+
+        fDesa.classList.add('hidden');
+        fHub.classList.remove('hidden');
+      }
+    }
+
+    function navigateTo(pageId) {
+      if (pageId === 'page-admin' && !session) pageId = 'page-login';
+      if (pageId !== 'page-mitra-detail') stopHeroSlider();
+
+      document.querySelectorAll('.spa-page').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('nav-active', b.dataset.nav === pageId));
+
+      const activeMitraObj = hubData.mitraList.find(x => x.id === activeMitraId);
+      const desaPages = ['page-mitra-detail', 'page-desa-subpage', 'page-product-detail'];
+      const isDesaContext = desaPages.includes(pageId) && activeMitraObj;
+      setSiteMode(Boolean(isDesaContext), activeMitraObj);
+
+      if (pageId === 'page-mitra-list') renderMitraGrid();
+      if (pageId === 'page-cart') renderCart();
+      if (pageId === 'page-checkout') { renderCheckout(); initProvinces(); }
+      if (pageId === 'page-admin') initAdminView();
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    function scrollToDesaSection(elId) {
+      const el = document.getElementById(elId);
+      if (el) el.scrollIntoView({ behavior:'smooth' });
+    }
+
+    function goToDesaProducts() {
+      openMitra(activeMitraId || 'desa-genjahan');
+      setTimeout(() => scrollToDesaSection('mitra-products-wrapper'), 120);
+    }
+
+    function loadHub() {
+      callServer('getHubBootstrap', [], function(r) {
+        if (!r || !r.success) return;
+        hubData = r;
+        if (r.settings.LogoURL) { const lg = document.getElementById('hub-logo'); lg.src = imgUrl(r.settings.LogoURL, false); lg.classList.remove('hidden'); }
+        if (r.settings.TentangFindimar) document.getElementById('hub-about-text').innerText = r.settings.TentangFindimar;
+        if (r.settings.FokusFindimar) document.getElementById('hub-focus-text').innerText = r.settings.FokusFindimar;
+        renderHomeMitraPreview();
+        renderMitraGrid();
+        renderArPage();
+        updateCartBadge();
+        // Segarkan daftar produk di dashboard begitu data terbaru tiba dari server
+        if (session && document.getElementById('page-admin').classList.contains('active')) renderAdminProducts();
+        if (INITIAL_MITRA && !activeMitraId) {
+          // cocokkan "desa-genjahan" maupun "genjahan"
+          const hit = hubData.mitraList.find(m => m.id === INITIAL_MITRA || m.id === 'desa-' + INITIAL_MITRA);
+          if (hit) openMitra(hit.id);
+        }
+      });
+    }
+
+    function mitraCardHtml(m) {
+      const prodCount = hubData.products.filter(p => p.mitraId === m.id).length;
+      const firstCover = (m.covers && m.covers.length) ? m.covers[0] : m.cover;
+      return `<div onclick="openMitra('${esc(m.id)}')" class="card overflow-hidden cursor-pointer hover:-translate-y-1 transition flex flex-col">
+        <div class="h-48 bg-green-100 dark:bg-green-950 relative overflow-hidden">
+          <img src="${esc(imgUrl(firstCover, true))}" onerror="handleImgError(this, true)" class="w-full h-full object-cover">
+          <span class="absolute top-3 left-3 bg-pine/90 text-white text-[11px] font-bold px-3 py-1 rounded-full">${esc(m.kategori)}</span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col">
+          <h3 class="font-oswald text-2xl font-bold text-pine dark:text-green-300">${esc(m.nama)}</h3>
+          <p class="text-xs text-leaf dark:text-green-400 font-semibold mb-2">${esc(m.lokasi)}</p>
+          <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-3 mb-4">${esc(m.deskripsi)}</p>
+          <div class="mt-auto pt-3 border-t border-green-50 dark:border-green-900 flex justify-between items-center text-xs font-bold text-pine dark:text-green-300">
+            <span>${prodCount ? (prodCount + ' Produk Unggulan') : 'Portal Profil Desa'}</span>
+            <span class="text-leaf dark:text-green-400">Buka Website Desa →</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderHomeMitraPreview() {
+      const el = document.getElementById('home-mitra-preview');
+      el.innerHTML = hubData.mitraList.slice(0, 3).map(mitraCardHtml).join('') || '<p class="text-gray-500 text-sm">Memuat daftar mitra...</p>';
+    }
+
+    function renderMitraGrid() {
+      const q = (document.getElementById('mitra-search')?.value || '').toLowerCase();
+      const filtered = hubData.mitraList.filter(m => (m.nama + ' ' + m.lokasi + ' ' + m.potensi + ' ' + m.kategori).toLowerCase().includes(q));
+      document.getElementById('mitra-grid').innerHTML = filtered.map(mitraCardHtml).join('') || '<p class="text-gray-500">Mitra tidak ditemukan.</p>';
+    }
+
+    // ========================================================================
+    // HERO BANNER SLIDESHOW CONTROLS
+    // ========================================================================
+    function initHeroSlider(rawList) {
+      stopHeroSlider();
+      heroSlides = (Array.isArray(rawList) && rawList.length ? rawList : [DEFAULT_DESA_COVER])
+        .map(u => imgUrl(u, true));
+      heroSlideIdx = 0;
+      heroPaused = false;
+
+      const container = document.getElementById('mitra-hero-slides');
+      container.innerHTML = heroSlides.map((src, i) => `
+        <img src="${esc(src)}" onerror="handleImgError(this, true)" alt="Slide Desa ${i + 1}"
+             class="hero-slide-img absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ease-in-out ${i === 0 ? 'opacity-100' : 'opacity-0'}">
+      `).join('');
+
+      const hasMulti = heroSlides.length > 1;
+      document.getElementById('hero-prev-btn').classList.toggle('hidden', !hasMulti);
+      document.getElementById('hero-next-btn').classList.toggle('hidden', !hasMulti);
+
+      const dotsWrap = document.getElementById('hero-dots');
+      dotsWrap.classList.toggle('hidden', !hasMulti);
+      dotsWrap.innerHTML = hasMulti ? heroSlides.map((_, i) => `
+        <button onclick="goToHeroSlide(${i})" aria-label="Slide ${i + 1}"
+                class="hero-dot h-2.5 rounded-full transition-all ${i === 0 ? 'w-7 bg-sun' : 'w-2.5 bg-white/50 hover:bg-white/80'}"></button>
+      `).join('') : '';
+
+      if (hasMulti) {
+        heroTimer = setInterval(() => {
+          if (!heroPaused) goToHeroSlide((heroSlideIdx + 1) % heroSlides.length);
+        }, 5000);
+      }
+    }
+
+    function goToHeroSlide(idx) {
+      if (!heroSlides.length) return;
+      heroSlideIdx = (idx + heroSlides.length) % heroSlides.length;
+      document.querySelectorAll('.hero-slide-img').forEach((el, i) => {
+        el.classList.toggle('opacity-100', i === heroSlideIdx);
+        el.classList.toggle('opacity-0', i !== heroSlideIdx);
+      });
+      document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+        dot.className = 'hero-dot h-2.5 rounded-full transition-all ' +
+          (i === heroSlideIdx ? 'w-7 bg-sun' : 'w-2.5 bg-white/50 hover:bg-white/80');
+      });
+    }
+
+    function nextHeroSlide() { goToHeroSlide(heroSlideIdx + 1); }
+    function prevHeroSlide() { goToHeroSlide(heroSlideIdx - 1); }
+    function pauseHeroSlider() { heroPaused = true; }
+    function resumeHeroSlider() { heroPaused = false; }
+    function stopHeroSlider() {
+      if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
+    }
+
+    function openMitra(mitraId) {
+      const m = hubData.mitraList.find(x => x.id === mitraId);
+      if (!m) return;
+      activeMitraId = m.id;
+
+      // Inisialisasi Slideshow Hero Banner (terpisah dari background profil desa)
+      initHeroSlider(m.covers && m.covers.length ? m.covers : [m.cover]);
+
+      const shortName = shortDesaTitle(m.nama);
+      document.getElementById('mitra-hero-badge').innerText = 'DISCOVER THE BEAUTY OF ' + shortName;
+      document.getElementById('mitra-hero-title').innerText = m.nama.toUpperCase();
+      document.getElementById('mitra-hero-desc').innerText = m.deskripsi || 'Dari akar lokal, tumbuh potensi dan cerita yang membawa desa melangkah lebih jauh.';
+
+      const searchEl = document.getElementById('desa-prod-search');
+      if (searchEl) searchEl.value = '';
+
+      const prods = hubData.products.filter(p => p.mitraId === m.id);
+      const wrap = document.getElementById('mitra-products-wrapper');
+      const hideShop = m.tipe === 'profil' && !prods.length;
+      wrap.classList.toggle('hidden', hideShop);
+      document.getElementById('btn-hero-shop').classList.toggle('hidden', hideShop);
+      renderActiveMitraProducts();
+
+      navigateTo('page-mitra-detail');
+    }
+
+    function formatProductVariantTag(p) {
+      const vars = String(p.variants || '').split(',').map(v => v.trim()).filter(Boolean);
+      if (vars.length) return vars.join(' • ');
+      return p.weight ? (p.weight + 'g') : '';
+    }
+
+    function renderActiveMitraProducts() {
+      const q = (document.getElementById('desa-prod-search')?.value || '').toLowerCase().trim();
+      const prods = hubData.products.filter(p => p.mitraId === activeMitraId && (!q || p.name.toLowerCase().includes(q) || String(p.variants || '').toLowerCase().includes(q)));
+      document.getElementById('mitra-product-grid').innerHTML = prods.length ? prods.map(p => {
+        const varLabel = formatProductVariantTag(p);
+        const prices = getProductOptions(p).map(o => Number(o.price) || 0);
+        const minPrice = prices.length ? Math.min(...prices) : Number(p.price || 0);
+        const priceLabel = (new Set(prices).size > 1 ? 'Mulai ' : '') + rp(minPrice);
+        return `
+        <div class="rounded-2xl bg-white dark:bg-[#16291e] border border-green-100/90 dark:border-green-800 shadow-sm hover:shadow-md hover:-translate-y-1 transition overflow-hidden flex flex-col">
+          <div onclick="openProduct('${esc(p.id)}')" class="aspect-[4/3] bg-white dark:bg-[#102017] p-3 flex items-center justify-center cursor-pointer overflow-hidden border-b border-gray-100 dark:border-green-900/50">
+            <img src="${esc(imgUrl(p.img, false))}" onerror="handleImgError(this, false)" class="max-h-full max-w-full object-contain">
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 onclick="openProduct('${esc(p.id)}')" class="font-oswald text-lg md:text-xl font-bold uppercase tracking-wide text-pine dark:text-green-300 cursor-pointer hover:underline leading-snug">${esc(p.name)}</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Stok: ${p.stock}</p>
+
+            <div class="mt-auto pt-4 flex items-end justify-between gap-2">
+              <div>
+                <strong class="block text-base md:text-lg font-bold text-gray-900 dark:text-white leading-tight">${priceLabel}</strong>
+                <span class="block text-[11px] text-gray-400 dark:text-gray-400 mt-0.5">${esc(varLabel)}</span>
+              </div>
+              <button onclick="openProduct('${esc(p.id)}')" class="bg-pine hover:bg-forest text-white font-oswald text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition shrink-0">
+                LIHAT DETAIL
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : '<div class="col-span-full card p-8 text-center text-sm text-gray-500 dark:text-gray-400">Belum ada produk UMKM yang sesuai pencarian pada desa ini.</div>';
+    }
+
+    // HALAMAN KHUSUS TENTANG DESA / POTENSI UNGGULAN / INFORMASI PUBLIK (MENGGUNAKAN BACKGROUND PROFIL TERPISAH)
+    function openDesaSubpage(tabKey) {
+      const m = hubData.mitraList.find(x => x.id === activeMitraId) || hubData.mitraList[0];
+      if (!m) return;
+      activeMitraId = m.id;
+
+      const titles = {
+        tentang: 'TENTANG DESA',
+        potensi: 'POTENSI UNGGULAN',
+        informasi: 'INFORMASI PUBLIK'
+      };
+      document.getElementById('subpage-title').innerText = titles[tabKey] || 'TENTANG DESA';
+
+      // Prioritaskan Gambar Background Halaman Profil Desa (m.profilBg) agar terpisah dari Hero Banner!
+      const bgImg = document.getElementById('subpage-bg-img');
+      delete bgImg.dataset.fallbackApplied;
+      const customProfilBg = m.profilBg || (hubData.contentByMitra[m.id] || {}).peta_img || m.cover;
+      bgImg.src = imgUrl(customProfilBg, true);
+
+      ['tentang', 'potensi', 'informasi'].forEach(k => {
+        const btn = document.getElementById('subtab-' + k);
+        btn.className = 'px-4 py-2 rounded-full text-xs font-bold transition shadow ' +
+          (k === tabKey ? 'bg-pine text-white' : 'bg-white/95 dark:bg-[#16291e] text-pine dark:text-green-200 hover:bg-pine hover:text-white');
+      });
+
+      const fromSheet = (hubData.contentByMitra[m.id] || {})[tabKey];
+      const fallbackDefault = (DEFAULT_DESA_CONTENT[m.id] || {})[tabKey];
+      document.getElementById('subpage-body').innerHTML = fromSheet || fallbackDefault || '<p>Informasi untuk bagian ini sedang diperbarui oleh admin desa.</p>';
+
+      const waBtn = document.getElementById('subpage-wa-btn');
+      if (m.wa) {
+        const cleanWa = String(m.wa).replace(/\D/g, '').replace(/^0/, '62');
+        waBtn.href = 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent('Halo Admin ' + m.nama + ', saya ingin bertanya mengenai informasi desa.');
+        waBtn.classList.remove('hidden');
+      } else {
+        waBtn.classList.add('hidden');
+      }
+
+      navigateTo('page-desa-subpage');
+    }
+
+    // MATERI VIDEO
+    function renderMateriVideos() {
+      const groups = [
+        { title:'KEUANGAN', vids:[['RHkzKLXMxt8','5 Cara Mengelola Keuangan Usaha'],['wZu98tbqslk','Trik Sederhana Kelola Keuangan Usaha'],['qeAqitijFnQ','Pencatatan Keuangan UMKM via Google Sheet']] },
+        { title:'PEMASARAN DIGITAL', vids:[['aQbZdee5PXI','Belajar Digital Marketing dari 0'],['vV_FAwiQX6c','Apa Itu Digital Marketing Sebenarnya?'],['tpYYIC3j0NQ','Komponen Digital Marketing']] },
+        { title:'PRODUK', vids:[['dsTPQMFR-JQ','Tips Inovasi Produk & Kelola Risiko'],['Mnhd-LEsHgM','Inovasi Produk Agar Brand Dilirik'],['DkPEGUUnJGE','3 Kunci Sukses Bisnis Kuliner']] }
+      ];
+      document.getElementById('materi-videos').innerHTML = groups.map(g => `
+        <div>
+          <h2 class="font-oswald text-2xl font-bold text-forest dark:text-green-300 mb-4">${g.title}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${g.vids.map(v => `<div class="card overflow-hidden"><div class="aspect-video"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${v[0]}" title="${esc(v[1])}" loading="lazy" allowfullscreen></iframe></div><p class="p-3 text-xs font-semibold text-gray-700 dark:text-gray-200">${esc(v[1])}</p></div>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+
+    // PRODUK & KERANJANG - VARIAN RASA + BERAT + HARGA + STOK
+    function getProductOptions(p) {
+      if (Array.isArray(p.variantOptions) && p.variantOptions.length) return p.variantOptions;
+      return [{
+        flavor: String((p.variants || 'Original').split(',')[0] || 'Original').trim(),
+        weight: Number(p.weight) || 250, price: Number(p.price) || 0,
+        stock: Number(p.stock) || 0
+      }];
+    }
+    function selectedProductOption() {
+      if (!currentProduct) return null;
+      const options = getProductOptions(currentProduct);
+      const flavor = document.getElementById('detail-variant').value;
+      const key = document.getElementById('detail-size').value;
+      return options.find(o => o.flavor === flavor && String(o.weight) === String(key)) || options[0] || null;
+    }
+    function onProductOptionChange() {
+      const opt = selectedProductOption();
+      if (!opt) return;
+      document.getElementById('detail-price').innerText = rp(opt.price);
+      document.getElementById('detail-weight').innerText = opt.weight + ' gram';
+      document.getElementById('detail-stock').innerText = opt.stock;
+      const qtyEl = document.getElementById('detail-qty');
+      qtyEl.value = Math.min(Math.max(1, Number(qtyEl.value) || 1), Math.max(1, Number(opt.stock) || 1));
+      qtyEl.max = Math.max(0, Number(opt.stock) || 0);
+      refreshWaLink();
+    }
+    function openProduct(id) {
+      currentProduct = hubData.products.find(p => p.id === id);
+      if (!currentProduct) return;
+      activeMitraId = currentProduct.mitraId;
+      const m = hubData.mitraList.find(x => x.id === currentProduct.mitraId);
+      document.getElementById('detail-mitra-label').innerText = m ? m.nama : currentProduct.mitraId;
+      const dImg = document.getElementById('detail-img');
+      delete dImg.dataset.fallbackApplied;
+      dImg.src = imgUrl(currentProduct.img, false);
+      document.getElementById('detail-name').innerText = currentProduct.name;
+      const opts = getProductOptions(currentProduct);
+      const flavors = [...new Set(opts.map(o => o.flavor))];
+      document.getElementById('detail-variant').innerHTML = flavors.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      const fillSizes = () => {
+        const f = document.getElementById('detail-variant').value;
+        const sizes = opts.filter(o => o.flavor === f);
+        document.getElementById('detail-size').innerHTML = sizes.map(o => `<option value="${Number(o.weight)}" ${Number(o.stock) <= 0 ? 'disabled' : ''}>${Number(o.weight).toLocaleString('id-ID')} gram — ${rp(o.price)} (Stok ${Number(o.stock)})${Number(o.stock) <= 0 ? ' — HABIS' : ''}</option>`).join('');
+        onProductOptionChange();
+      };
+      document.getElementById('detail-variant').onchange = fillSizes;
+      fillSizes();
+      document.getElementById('detail-qty').value = 1;
+      onProductOptionChange();
+      const sh = document.getElementById('detail-shopee');
+      sh.href = currentProduct.shopeeUrl || '#';
+      sh.classList.toggle('hidden', !/^https?:\/\//i.test(currentProduct.shopeeUrl || ''));
+      navigateTo('page-product-detail');
+    }
+    function refreshWaLink() {
+      const wa = document.getElementById('detail-wa');
+      const raw = String(currentProduct?.whatsapp || '').trim();
+      if (!raw) { wa.classList.add('hidden'); return; }
+      const opt = selectedProductOption();
+      let base = /^https?:\/\//i.test(raw) ? raw : ('https://wa.me/' + raw.replace(/\D/g, '').replace(/^0/, '62'));
+      const txt = 'Halo, saya ingin memesan ' + currentProduct.name + ' (' + (opt ? opt.flavor + ', ' + opt.weight + ' gram' : '') + ').';
+      wa.href = base + (base.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(txt);
+      wa.classList.remove('hidden');
+    }
+    function changeQty(d) {
+      const el = document.getElementById('detail-qty');
+      const opt = selectedProductOption();
+      const max = Math.max(1, Number(opt?.stock || 1));
+      el.value = Math.min(max, Math.max(1, (parseInt(el.value, 10) || 1) + d));
+    }
+    function addToCart() {
+      if (!currentProduct) return false;
+      const opt = selectedProductOption();
+      if (!opt || Number(opt.stock) <= 0) { notify('Varian/berat ini sedang habis.'); return false; }
+      const qty = Math.max(1, parseInt(document.getElementById('detail-qty').value, 10) || 1);
+      // Stok dihitung per ukuran: jumlahkan semua rasa dengan berat ini yang sudah ada di keranjang
+      const inCart = cartQtyForSize(currentProduct.id, opt.weight);
+      if (inCart + qty > Number(opt.stock)) {
+        notify('Jumlah melebihi stok tersedia (' + opt.stock + (inCart ? ', ' + inCart + ' sudah di keranjang' : '') + ').');
+        return false;
+      }
+      if (cart.length) {
+        const firstProd = hubData.products.find(p => p.id === cart[0].id);
+        if (firstProd && firstProd.mitraId !== currentProduct.mitraId) {
+          notify('Keranjang berisi produk dari desa mitra lain. Selesaikan atau kosongkan keranjang terlebih dahulu.');
+          return false;
+        }
+      }
+      const existing = cart.find(c => c.id === currentProduct.id && c.variant === opt.flavor && Number(c.weight) === Number(opt.weight));
+      if (existing) {
+        existing.qty += qty;
+      } else cart.push({ id: currentProduct.id, qty, variant: opt.flavor, weight: Number(opt.weight), price: Number(opt.price) });
+      localStorage.setItem('findimar_cart_v1', JSON.stringify(cart));
+      updateCartBadge();
+      notify('Produk "' + currentProduct.name + '" ditambahkan ke keranjang.');
+      return true;
+    }
+
+    function updateCartBadge() {
+      const n = cart.reduce((s, x) => s + Number(x.qty || 0), 0);
+      document.querySelectorAll('.cart-badge-num').forEach(b => {
+        b.innerText = n;
+        b.classList.toggle('hidden', n === 0);
+      });
+    }
+
+    function cartQtyForSize(productId, weight) {
+      return cart.filter(c => c.id === productId && Number(c.weight) === Number(weight)).reduce((s, c) => s + Number(c.qty || 0), 0);
+    }
+
+    // Harga & berat selalu diambil dari data produk terbaru (sama seperti perhitungan server),
+    // bukan dari harga lama yang tersimpan di keranjang.
+    function cartItemsDetailed() {
+      return cart.map((c, idx) => {
+        const p = hubData.products.find(x => x.id === c.id);
+        if (!p) return null;
+        const opts = getProductOptions(p);
+        const opt = opts.find(o => o.flavor === c.variant && Number(o.weight) === Number(c.weight))
+          || opts.find(o => Number(o.weight) === Number(c.weight)) || opts[0];
+        return { ...p, price: Number(opt ? opt.price : p.price), weight: Number(opt ? opt.weight : p.weight), qty: c.qty, variant: opt ? opt.flavor : c.variant, idx };
+      }).filter(Boolean);
+    }
+
+    function renderCart() {
+      const items = cartItemsDetailed();
+      const list = document.getElementById('cart-list'), foot = document.getElementById('cart-footer');
+      if (!items.length) { list.innerHTML = '<div class="card p-8 text-center text-gray-500 dark:text-gray-400">Keranjang masih kosong.</div>'; foot.classList.add('hidden'); return; }
+      foot.classList.remove('hidden');
+      list.innerHTML = items.map(it => `<div class="card p-4 flex flex-wrap justify-between items-center gap-3">
+        <div><p class="font-bold">${esc(it.name)}</p><p class="text-xs text-gray-500 dark:text-gray-400">Rasa: ${esc(it.variant)} • ${it.weight} gram • ${rp(it.price)}</p></div>
+        <div class="flex items-center gap-2">
+          <button onclick="updCart(${it.idx},-1)" class="btn-outline px-3 py-1">−</button>
+          <strong class="w-8 text-center">${it.qty}</strong>
+          <button onclick="updCart(${it.idx},1)" class="btn-outline px-3 py-1">+</button>
+          <button onclick="cart.splice(${it.idx},1);saveCart()" class="text-xs text-red-600 font-bold ml-2">Hapus</button>
+        </div>
+        <strong>${rp(it.price * it.qty)}</strong>
+      </div>`).join('');
+      document.getElementById('cart-subtotal').innerText = 'Subtotal: ' + rp(items.reduce((s, x) => s + x.price * x.qty, 0));
+    }
+    function updCart(i, d) {
+      const item = cart[i]; if (!item) return;
+      if (d > 0) {
+        const p = hubData.products.find(x => x.id === item.id);
+        const opt = p ? getProductOptions(p).find(o => Number(o.weight) === Number(item.weight)) : null;
+        const stok = opt ? Number(opt.stock || 0) : 0;
+        if (p && cartQtyForSize(item.id, item.weight) + d > stok) return notify('Stok ukuran ' + item.weight + ' gram tidak mencukupi. Tersedia: ' + stok);
+      }
+      item.qty += d; if (item.qty <= 0) cart.splice(i, 1); saveCart();
+    }
+    function clearCart() { cart = []; saveCart(); }
+    function saveCart() { localStorage.setItem('findimar_cart_v1', JSON.stringify(cart)); updateCartBadge(); renderCart(); }
+
+    // CHECKOUT + WILAYAH + QRIS
+    function renderCheckout() {
+      const items = cartItemsDetailed();
+      const sub = items.reduce((s, x) => s + x.price * x.qty, 0);
+      const totalWeight = items.reduce((s, x) => s + (Number(x.weight) || 250) * Number(x.qty || 0), 0);
+      document.getElementById('co-items').innerHTML = items.map(x => `<div class="flex justify-between gap-3"><span>${esc(x.name)} (${esc(x.variant)}) ×${x.qty}<small class="block text-gray-500 dark:text-gray-400">${(Number(x.weight) || 250).toLocaleString('id-ID')} gram × ${x.qty}</small></span><strong class="shrink-0">${rp(x.price * x.qty)}</strong></div>`).join('') || '<p class="text-gray-500">Keranjang kosong.</p>';
+      const weightEl = document.getElementById('co-weight');
+      if (weightEl) weightEl.innerText = totalWeight.toLocaleString('id-ID') + ' gram';
+      const sel = rates.find(r => r.id === rateId);
+      document.getElementById('co-sub').innerText = rp(sub);
+      document.getElementById('co-ship').innerText = sel ? rp(sel.price) : 'Belum dipilih';
+      document.getElementById('co-total').innerText = rp(sub + (sel ? sel.price : 0));
+      document.getElementById('btn-pay').disabled = !sel || !items.length;
+    }
+
+    function initProvinces() {
+      const el = document.getElementById('c-prov');
+      if (el.options.length > 1) return;
+      callServer('getWilayahProvinces', [], r => {
+        if (!r || !r.success) return;
+        el.innerHTML = '<option value="">-- Pilih Provinsi --</option>' + r.data.map(x => `<option value="${esc(x.code)}">${esc(x.name)}</option>`).join('');
+      });
+    }
+    function loadCities() {
+      const code = document.getElementById('c-prov').value, el = document.getElementById('c-city');
+      el.innerHTML = '<option value="">Memuat...</option>'; el.disabled = true;
+      if (!code) return;
+      callServer('getWilayahRegencies', [code], r => {
+        if (!r || !r.success) return;
+        el.innerHTML = '<option value="">-- Pilih Kota/Kab --</option>' + r.data.map(x => `<option value="${esc(x.code)}">${esc(x.name)}</option>`).join('');
+        el.disabled = false;
+      });
+    }
+    function loadDistricts() {
+      const code = document.getElementById('c-city').value, el = document.getElementById('c-dist');
+      el.innerHTML = '<option value="">Memuat...</option>'; el.disabled = true;
+      if (!code) return;
+      callServer('getWilayahDistricts', [code], r => {
+        if (!r || !r.success) return;
+        el.innerHTML = '<option value="">-- Pilih Kecamatan --</option>' + r.data.map(x => `<option value="${esc(x.code)}">${esc(x.name)}</option>`).join('');
+        el.disabled = false;
+      });
+    }
+    function loadVillages() {
+      const code = document.getElementById('c-dist').value, el = document.getElementById('c-vill');
+      el.innerHTML = '<option value="">Memuat...</option>'; el.disabled = true;
+      if (!code) return;
+      callServer('getWilayahVillages', [code], r => {
+        if (!r || !r.success) return;
+        villagesCache = r.data || [];
+        el.innerHTML = '<option value="">-- Desa/Kelurahan --</option>' + villagesCache.map(x => `<option value="${esc(x.code)}">${esc(x.name)}</option>`).join('');
+        el.disabled = false;
+      });
+    }
+    function onVillageChange() {
+      const v = villagesCache.find(x => x.code === document.getElementById('c-vill').value);
+      if (v && v.postal_code) document.getElementById('c-postal').value = v.postal_code;
+    }
+
+    function calcShipping() {
+      const prov = document.getElementById('c-prov').selectedOptions[0]?.text || '';
+      const city = document.getElementById('c-city').selectedOptions[0]?.text || '';
+      const distEl = document.getElementById('c-dist');
+      const dist = distEl.selectedOptions[0]?.text || '';
+      if (!distEl.value) return notify('Pilih Provinsi, Kota, dan Kecamatan dulu.');
+      const btn = document.getElementById('btn-ongkir'); btn.disabled = true; btn.innerText = 'Menghitung...';
+      callServer('getShippingRates', [cart.map(c => ({ id:c.id, qty:c.qty, variant:c.variant, weight:c.weight })), distEl.value, prov, city, dist], r => {
+        btn.disabled = false; btn.innerText = 'Hitung Estimasi Ongkir';
+        if (!r || !r.success) return notify(r?.pesan || 'Gagal hitung ongkir.');
+        quoteId = r.quoteId; rates = r.choices || []; rateId = '';
+        document.getElementById('co-rates').innerHTML = rates.map(x => `
+          <label class="flex justify-between items-center border border-green-200 dark:border-green-800 rounded-xl p-3 cursor-pointer hover:border-leaf">
+            <span><input type="radio" name="kurir" onchange="rateId='${esc(x.id)}';renderCheckout()" class="mr-2"><b>${esc(x.courier)}</b> ${esc(x.service)}</span>
+            <strong>${rp(x.price)}</strong>
+          </label>`).join('');
+        renderCheckout();
+      });
+    }
+
+    function submitOrder() {
+      const customer = {
+        name: document.getElementById('c-name').value.trim(),
+        phone: document.getElementById('c-phone').value.trim(),
+        email: document.getElementById('c-email').value.trim(),
+        address: document.getElementById('c-address').value.trim(),
+        province: document.getElementById('c-prov').selectedOptions[0]?.text || '',
+        city: document.getElementById('c-city').selectedOptions[0]?.text || '',
+        district: document.getElementById('c-dist').selectedOptions[0]?.text || '',
+        postalCode: document.getElementById('c-postal').value.trim()
+      };
+      if (!customer.name || !customer.phone || !customer.address || !/^\d{5}$/.test(customer.postalCode)) return notify('Lengkapi nama, HP, alamat, dan kode pos 5 digit.');
+      const btn = document.getElementById('btn-pay'); btn.disabled = true; btn.innerText = 'Membuat pesanan...';
+      callServer('createOrderAndPayment', [{ customer, items:cart, quoteId, rateId }], r => {
+        btn.disabled = false; btn.innerText = 'Buat Pesanan & Tampilkan QRIS';
+        if (!r || !r.success) return notify(r?.pesan || 'Pesanan gagal.');
+        cart = []; saveCart();
+        const q = r.paymentConfig || {};
+        const box = document.getElementById('co-qris-box');
+        box.classList.remove('hidden');
+        box.innerHTML = `<p class="font-bold text-forest dark:text-green-300">Pesanan Berhasil! ID: ${esc(r.orderId)}</p>
+          <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">Merchant: <b>${esc(q.accountName)}</b></p>
+          ${(q.imageDataUrl || q.imageUrl) ? `<img src="${esc(q.imageDataUrl || q.imageUrl)}" class="mx-auto my-3 max-w-xs w-full rounded-xl border bg-white p-2">` : ''}
+          <p class="font-bold text-lg text-forest dark:text-green-300 mb-3">Total: ${rp(r.total)}</p>
+          <button onclick="confirmPaid('${esc(r.orderId)}','${esc(customer.phone)}')" class="btn-primary w-full py-2.5 text-sm">Saya Sudah Bayar</button>
+          <p id="paid-msg" class="text-xs mt-2 font-semibold text-leaf dark:text-green-400"></p>`;
+      });
+    }
+
+    function confirmPaid(id, phone) {
+      callServer('submitPaymentNotice', [id, phone], r => { document.getElementById('paid-msg').innerText = r?.pesan || 'Terkirim.'; });
+    }
+
+    // LACAK PESANAN
+    function doTrackOrder() {
+      const id = document.getElementById('tr-id').value.trim(), phone = document.getElementById('tr-phone').value.trim();
+      const box = document.getElementById('tr-result');
+      box.innerHTML = '<p class="text-sm text-gray-500">Mencari pesanan...</p>';
+      callServer('trackOrderStatus', [id, phone], r => {
+        if (!r || !r.success) { box.innerHTML = `<p class="text-sm text-red-600">${esc(r?.pesan)}</p>`; return; }
+        const o = r.order;
+        box.innerHTML = `<div class="p-4 rounded-xl bg-green-50 dark:bg-green-950/60 border border-green-200 dark:border-green-800 text-sm space-y-1">
+          <p><b>Order ID:</b> ${esc(o.orderId)} (${esc(o.date)})</p>
+          <p><b>Penerima:</b> ${esc(o.name)}</p>
+          <p><b>Ekspedisi:</b> ${esc(o.courier)} • <b>Total:</b> ${rp(o.total)}</p>
+          <p><b>Pembayaran:</b> <span class="font-bold text-forest dark:text-green-300">${esc(o.paymentStatus)}</span></p>
+          <p><b>Status Pesanan:</b> ${esc(o.orderStatus)}</p>
+        </div>`;
+      });
+    }
+
+    // ADMIN DASHBOARD
+    function doLogin() {
+      const u = document.getElementById('l-user').value.trim(), p = document.getElementById('l-pass').value.trim();
+      callServer('loginMitra', [u, p], r => {
+        if (!r || !r.success) return notify(r?.pesan || 'Login gagal.');
+        session = r;
+        sessionStorage.setItem('findimar_admin_session', JSON.stringify(r));
+        navigateTo('page-admin');
+      });
+    }
+    function doLogout() {
+      if (session) callServer('logoutMitra', [session.token]);
+      session = null; sessionStorage.removeItem('findimar_admin_session');
+      navigateTo('page-hub-home');
+    }
+
+    function initAdminView() {
+      if (!session) return;
+      document.getElementById('adm-role-label').innerText = session.isSuper ? 'Super Admin Findimar Ecosystem' : ('Admin Desa: ' + session.desa);
+      document.getElementById('atab-mitra').classList.toggle('hidden', !session.isSuper);
+      document.getElementById('atab-ar').classList.toggle('hidden', !session.isSuper);
+      const sel = document.getElementById('adm-mitra-select');
+      if (session.isSuper) {
+        sel.classList.remove('hidden');
+        sel.innerHTML = hubData.mitraList.map(m => `<option value="${esc(m.id)}">${esc(m.nama)}</option>`).join('');
+        if (activeMitraId && hubData.mitraList.some(m => m.id === activeMitraId)) sel.value = activeMitraId;
+        adminMitraTarget = sel.value || 'desa-genjahan';
+      } else {
+        sel.classList.add('hidden');
+        adminMitraTarget = session.mitraId || 'desa-genjahan';
+      }
+      const now = new Date();
+      document.getElementById('rep-month').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      onAdminMitraChange();
+      if (session.isSuper) initAdminArPanel(true);
+    }
+
+    // EDITOR SLIDE HERO BANNER DINAMIS DI DASHBOARD ADMIN
+    function renderHeroSlideInputs(slideUrls) {
+      const list = (Array.isArray(slideUrls) && slideUrls.length) ? slideUrls : [''];
+      const wrap = document.getElementById('hero-slide-inputs');
+      wrap.innerHTML = '';
+      list.forEach(url => addHeroSlideInput(url));
+    }
+
+    function addHeroSlideInput(val) {
+      const wrap = document.getElementById('hero-slide-inputs');
+      const idx = wrap.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'hero-slide-row flex items-center gap-2.5';
+      row.innerHTML = `
+        <span class="slide-num-badge text-xs font-bold text-pine dark:text-green-300 w-14 shrink-0">Slide ${idx}</span>
+        <input type="text" value="${esc(val || '')}" oninput="updateSlideRowThumb(this)" placeholder="Tempel link gambar slide (Google Drive / URL langsung)" class="hero-slide-url flex-1 border rounded-xl p-2.5 bg-white text-xs sm:text-sm">
+        <img src="${esc(imgUrl(val || DEFAULT_DESA_COVER, true))}" onerror="handleImgError(this, true)" class="w-16 h-11 rounded-lg object-cover border border-green-200 bg-white shrink-0" alt="Preview Slide">
+        <button type="button" onclick="removeHeroSlideRow(this)" title="Hapus slide" class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-sm flex items-center justify-center transition shrink-0">&times;</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function updateSlideRowThumb(inputEl) {
+      const img = inputEl.parentElement.querySelector('img');
+      if (img) {
+        delete img.dataset.fallbackApplied;
+        img.src = imgUrl(inputEl.value, true);
+      }
+    }
+
+    function removeHeroSlideRow(btnEl) {
+      const wrap = document.getElementById('hero-slide-inputs');
+      if (wrap.children.length <= 1) {
+        const inp = wrap.querySelector('.hero-slide-url');
+        if (inp) { inp.value = ''; updateSlideRowThumb(inp); }
+        return;
+      }
+      btnEl.parentElement.remove();
+      wrap.querySelectorAll('.slide-num-badge').forEach((b, i) => { b.innerText = 'Slide ' + (i + 1); });
+    }
+
+    function previewProfilBgThumb() {
+      const val = document.getElementById('dc-profil-bg').value;
+      const img = document.getElementById('dc-profil-bg-prev');
+      delete img.dataset.fallbackApplied;
+      img.src = imgUrl(val || DEFAULT_DESA_COVER, true);
+    }
+
+    function onAdminMitraChange() {
+      if (session?.isSuper) adminMitraTarget = document.getElementById('adm-mitra-select').value;
+      const m = hubData.mitraList.find(x => x.id === adminMitraTarget);
+      if (m) {
+        const slides = (m.covers && m.covers.length) ? m.covers : (m.cover ? [m.cover] : ['']);
+        renderHeroSlideInputs(slides);
+
+        document.getElementById('dc-profil-bg').value = m.profilBg || '';
+        previewProfilBgThumb();
+
+        document.getElementById('dc-pot').value = m.potensi || '';
+        document.getElementById('dc-wa').value = m.wa || '';
+        document.getElementById('dc-desc').value = m.deskripsi || '';
+      }
+      loadCmsToQuill();
+      renderAdminProducts();
+      loadAdminOrders();
+      loadAdminQris();
+    }
+
+    function switchAdmTab(tab) {
+      if ((tab === 'mitra' || tab === 'ar') && !session?.isSuper) {
+        tab = 'cms';
+      }
+      ['mitra','cms','prod','ord','rep','qris','ar'].forEach(t => {
+        const isSuperOnlyTab = (t === 'mitra' || t === 'ar');
+        const hidePanel = (t !== tab) || (isSuperOnlyTab && !session?.isSuper);
+        document.getElementById('apanel-' + t).classList.toggle('hidden', hidePanel);
+        const btn = document.getElementById('atab-' + t);
+        if (btn) {
+          btn.className = (isSuperOnlyTab && !session?.isSuper ? 'hidden ' : '') +
+            'w-full text-left px-4 py-3 rounded-xl font-bold border ' +
+            (t === tab ? 'bg-forest text-white' : 'bg-white dark:bg-[#16291e]');
+        }
+      });
+      if (tab === 'ar' && session?.isSuper) initAdminArPanel(false);
+    }
+
+    function saveMitra() {
+      const data = {
+        id: document.getElementById('m-id').value.trim(), nama: document.getElementById('m-nama').value.trim(),
+        kategori: document.getElementById('m-kat').value.trim(), lokasi: document.getElementById('m-lok').value.trim(),
+        tipe: document.getElementById('m-tipe').value, wa: document.getElementById('m-wa').value.trim(),
+        cover: document.getElementById('m-cover').value.trim(),
+        profilBg: document.getElementById('m-profil-bg').value.trim(),
+        potensi: document.getElementById('m-pot').value.trim(),
+        deskripsi: document.getElementById('m-desc').value.trim()
+      };
+      callServer('saveMitraProfile', [session.token, data], r => { notify(r?.pesan || 'Selesai.'); if (r?.success) loadHub(); });
+    }
+
+    function saveDesaBannerSettings() {
+      const slideUrls = Array.from(document.querySelectorAll('#hero-slide-inputs .hero-slide-url'))
+        .map(el => el.value.trim())
+        .filter(Boolean);
+
+      const payload = {
+        mitraId: adminMitraTarget,
+        cover: slideUrls.join('\n'),
+        profilBg: document.getElementById('dc-profil-bg').value.trim(),
+        potensi: document.getElementById('dc-pot').value.trim(),
+        wa: document.getElementById('dc-wa').value.trim(),
+        deskripsi: document.getElementById('dc-desc').value.trim()
+      };
+      callServer('updateDesaAppearance', [session.token, payload], r => {
+        notify(r?.pesan || 'Selesai.');
+        if (r?.success) loadHub();
+      });
+    }
+
+    function loadCmsToQuill() {
+      if (!quill) return;
+      const key = document.getElementById('cms-key').value;
+      const fromSheet = (hubData.contentByMitra[adminMitraTarget] || {})[key];
+      const fallbackDefault = (DEFAULT_DESA_CONTENT[adminMitraTarget] || {})[key];
+      quill.root.innerHTML = fromSheet || fallbackDefault || '';
+    }
+    function saveCms() {
+      const key = document.getElementById('cms-key').value, html = quill.root.innerHTML;
+      callServer('saveContent', [session.token, adminMitraTarget, key, html], r => {
+        if (r?.success) { if (!hubData.contentByMitra[adminMitraTarget]) hubData.contentByMitra[adminMitraTarget] = {}; hubData.contentByMitra[adminMitraTarget][key] = html; notify('Konten desa tersimpan.'); }
+        else notify(r?.pesan || 'Gagal menyimpan.');
+      });
+    }
+
+    function addProductWeightRow(option = {}) {
+      const host = document.getElementById('p-weight-rows');
+      if (!host) return;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-[1fr_1fr_0.8fr_0.35fr] gap-2 items-center rounded-xl border border-green-100 dark:border-green-800 p-2';
+      row.setAttribute('data-weight-row', '1');
+      const stockVal = (option.stock === 0 || option.stock) ? Number(option.stock) : '';
+      row.innerHTML = `
+        <input data-weight="weight" type="number" min="1" value="${Number(option.weight || '') || ''}" placeholder="Berat gram" class="w-full border rounded-lg p-2.5 text-sm">
+        <input data-weight="price" type="number" min="0" value="${Number(option.price || '') || ''}" placeholder="Harga Rp" class="w-full border rounded-lg p-2.5 text-sm">
+        <input data-weight="stock" type="number" min="0" value="${stockVal}" placeholder="Stok" class="w-full border rounded-lg p-2.5 text-sm">
+        <button type="button" class="text-red-600 font-bold text-sm py-2" data-remove-weight>Hapus</button>`;
+      row.querySelector('[data-remove-weight]').addEventListener('click', () => {
+        row.remove();
+        if (!host.querySelector('[data-weight-row]')) addProductWeightRow();
+      });
+      host.appendChild(row);
+    }
+    function readProductWeightRows() {
+      return [...document.querySelectorAll('#p-weight-rows [data-weight-row]')].map(row => ({
+        weight: Number(row.querySelector('[data-weight="weight"]').value),
+        price: Number(row.querySelector('[data-weight="price"]').value),
+        stockRaw: row.querySelector('[data-weight="stock"]').value.trim(),
+        stock: Number(row.querySelector('[data-weight="stock"]').value)
+      }));
+    }
+    function renderAdminProducts() {
+      const list = hubData.products.filter(p => p.mitraId === adminMitraTarget);
+      document.getElementById('adm-prod-list').innerHTML = list.map(p => {
+        const opts = getProductOptions(p), flavors = [...new Set(opts.map(o => o.flavor))];
+        const sizes = [...new Map(opts.map(o => [Number(o.weight), o])).values()];
+        return `<div class="py-3 flex justify-between items-center gap-2"><div><b>${esc(p.name)}</b><div class="text-xs text-gray-500">Rasa: ${flavors.map(esc).join(', ')} • ${sizes.map(o => o.weight+'g: '+rp(o.price)+' (stok '+Number(o.stock || 0)+')').join(' • ')} • Total stok: ${Number(p.stock || 0)}</div></div><div class="flex gap-3 text-xs font-bold"><button onclick="editProd('${esc(p.id)}')" class="text-blue-600">Edit</button><button onclick="delProd('${esc(p.id)}')" class="text-red-600">Hapus</button></div></div>`;
+      }).join('') || '<p class="text-gray-500 dark:text-gray-400">Belum ada produk untuk desa ini.</p>';
+    }
+    function editProd(id) {
+      const p = hubData.products.find(x => x.id === id); if (!p) return;
+      const opts = getProductOptions(p), flavors = [...new Set(opts.map(o => o.flavor))];
+      const weights = [...new Map(opts.map(o => [Number(o.weight), {weight:Number(o.weight),price:Number(o.price),stock:Number(o.stock || 0)}])).values()];
+      document.getElementById('p-id').value = p.id;
+      document.getElementById('p-name').value = p.name;
+      document.getElementById('p-stock').value = Number(p.stock || 0);
+      document.getElementById('p-var').value = flavors.join(', ');
+      document.getElementById('p-weight-rows').innerHTML = '';
+      weights.forEach(o => addProductWeightRow(o));
+      document.getElementById('p-img').value = p.img;
+      document.getElementById('p-shopee').value = p.shopeeUrl;
+      document.getElementById('p-wa').value = p.whatsapp;
+      document.getElementById('apanel-prod').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    function resetProdForm() {
+      ['id','name','price','var','weight','stock','img','shopee','wa'].forEach(k => { const el=document.getElementById('p-'+k); if(el) el.value=''; });
+      const host=document.getElementById('p-weight-rows'); if(host){host.innerHTML='';addProductWeightRow();}
+    }
+    function saveProd() {
+      const name=document.getElementById('p-name').value.trim();
+      const flavors=[...new Set(document.getElementById('p-var').value.split(',').map(x=>x.trim()).filter(Boolean))];
+      const weights=readProductWeightRows();
+      if(!name) return notify('Nama produk wajib diisi.');
+      if(!weights.length||weights.some(o=>!Number.isFinite(o.weight)||o.weight<=0||!Number.isFinite(o.price)||o.price<0)) return notify('Isi minimal satu berat dan harga yang valid.');
+      if(weights.some(o=>o.stockRaw===''||!Number.isInteger(o.stock)||o.stock<0)) return notify('Stok wajib diisi untuk setiap ukuran (angka bulat 0 atau lebih).');
+      if(new Set(weights.map(o=>o.weight)).size!==weights.length) return notify('Berat produk tidak boleh duplikat.');
+      // Stok per ukuran; total stok = jumlah stok semua ukuran
+      const stock=weights.reduce((s,o)=>s+o.stock,0);
+      const finalFlavors=flavors.length?flavors:['Original'], variantOptions=[];
+      finalFlavors.forEach(flavor=>weights.forEach(size=>variantOptions.push({flavor,weight:size.weight,price:size.price,stock:size.stock})));
+      const d={id:document.getElementById('p-id').value,mitraId:adminMitraTarget,name,variants:finalFlavors.join(', '),weight:weights[0].weight,price:weights[0].price,stock,variantOptions,img:document.getElementById('p-img').value.trim(),shopeeUrl:document.getElementById('p-shopee').value.trim(),whatsapp:document.getElementById('p-wa').value.trim()};
+      callServer('saveProduct',[session.token,d],r=>{notify(r?.pesan||'Selesai.');if(r?.success){resetProdForm();loadHub();}});
+    }
+    function delProd(id) {
+      if (!confirm('Hapus permanen produk ini?')) return;
+      callServer('deleteProductPermanently', [session.token, id], r => { notify(r?.pesan || 'Dihapus.'); if (r?.success) { loadHub(); setTimeout(renderAdminProducts, 700); } });
+    }
+
+    function loadAdminOrders() {
+      callServer('getAdminOrders', [session.token, adminMitraTarget], r => {
+        const box = document.getElementById('adm-ord-list');
+        if (!r || !r.success) { box.innerHTML = `<p class="text-red-600">${esc(r?.pesan)}</p>`; return; }
+        box.innerHTML = r.orders.map(o => `<div class="border border-green-100 dark:border-green-800 rounded-xl p-4 flex flex-wrap justify-between gap-2">
+          <div><b>${esc(o.orderId)}</b> • ${esc(o.date)}<p>${esc(o.name)} (${esc(o.phone)}) — ${rp(o.total)}</p><p class="text-xs text-gray-500 dark:text-gray-400">${esc(o.address)}</p></div>
+          <div class="text-right">
+            <span class="block text-xs font-bold mb-2">${esc(o.paymentStatus)}</span>
+            ${o.paymentStatus.toLowerCase() !== 'lunas' ? `<button onclick="verifyOrd('${esc(o.orderId)}')" class="btn-primary px-4 py-1.5 text-xs">Tandai Lunas</button>` : '<span class="text-xs text-leaf dark:text-green-400 font-bold">✓ Terverifikasi</span>'}
+          </div>
+        </div>`).join('') || '<p class="text-gray-500 dark:text-gray-400">Belum ada pesanan.</p>';
+      });
+    }
+    function verifyOrd(id) { callServer('verifyOrderPayment', [session.token, id], r => { notify(r?.pesan); loadAdminOrders(); }); }
+
+    function loadReport() {
+      const m = document.getElementById('rep-month').value;
+      callServer('getSalesReport', [session.token, m, adminMitraTarget], r => {
+        if (!r || !r.success) return notify(r?.pesan);
+        document.getElementById('rep-box').innerHTML = `<div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="p-3 rounded-xl bg-green-50 dark:bg-green-950/60"><span class="text-xs">Transaksi Lunas</span><b class="block text-xl">${r.orderCount}</b></div>
+          <div class="p-3 rounded-xl bg-green-50 dark:bg-green-950/60"><span class="text-xs">Unit Terjual</span><b class="block text-xl">${r.unitCount}</b></div>
+          <div class="p-3 rounded-xl bg-green-50 dark:bg-green-950/60"><span class="text-xs">Omzet Produk</span><b class="block text-lg">${rp(r.revenue)}</b></div>
+        </div>`;
+      });
+    }
+    function downloadPdf() {
+      callServer('generateSalesReportPdf', [session.token, document.getElementById('rep-month').value, adminMitraTarget], r => {
+        if (!r || !r.success) return notify(r?.pesan);
+        window.open(r.url, '_blank');
+      });
+    }
+
+    function loadAdminQris() {
+      callServer('getAdminQrisConfig', [session.token, adminMitraTarget], r => {
+        if (!r || !r.success) return;
+        document.getElementById('q-name').value = r.accountName || '';
+        document.getElementById('q-num').value = r.accountNumber || '';
+        const img = document.getElementById('q-prev');
+        if (r.imageDataUrl || r.imageUrl) { img.src = r.imageDataUrl || r.imageUrl; img.classList.remove('hidden'); }
+        else img.classList.add('hidden');
+      });
+    }
+    function saveQris() {
+      const file = document.getElementById('q-file').files[0];
+      const payload = { mitraId: adminMitraTarget, accountName: document.getElementById('q-name').value.trim(), accountNumber: document.getElementById('q-num').value.trim(), dataUrl: '' };
+      const send = () => callServer('saveAdminQrisConfig', [session.token, payload], r => { notify(r?.pesan); loadAdminQris(); });
+      if (file) { const rd = new FileReader(); rd.onload = () => { payload.dataUrl = rd.result; send(); }; rd.readAsDataURL(file); }
+      else send();
+    }
+
+
+    // ========================================================================
+    // AUGMENTED REALITY (PUBLIC VIEW & ADMIN UPLOAD FLEKSIBEL)
+    // ========================================================================
+    let adminArSlots = [];
+
+    function getArItemsList() {
+      let raw = [];
+      try { raw = JSON.parse(hubData.settings?.ARItemsJSON || '[]'); } catch (e) { raw = []; }
+      if (!Array.isArray(raw)) return [];
+      return raw.slice().sort((a, b) => Number(a.slot) - Number(b.slot));
+    }
+
+    function renderArPage() {
+      const s = hubData.settings || {};
+      const titleEl = document.getElementById('ar-edu-title');
+      const descEl = document.getElementById('ar-edu-desc');
+      if (titleEl && s.AREdukasiTitle !== undefined && String(s.AREdukasiTitle).trim() !== '') {
+        titleEl.innerText = s.AREdukasiTitle;
+      }
+      if (descEl && s.AREdukasiDesc !== undefined && String(s.AREdukasiDesc).trim() !== '') {
+        descEl.innerText = s.AREdukasiDesc;
+      }
+
+      const items = getArItemsList().filter(x => x && x.img);
+      const grid = document.getElementById('ar-boxes-grid');
+      if (!grid) return;
+
+      if (!items.length) {
+        grid.className = 'grid grid-cols-1';
+        grid.innerHTML = `
+          <div class="rounded-2xl border-2 border-dashed border-green-200 dark:border-green-800/80 bg-green-50/40 dark:bg-green-950/20 p-10 text-center">
+            <p class="text-sm font-semibold text-pine dark:text-green-300">Belum ada gambar marker Augmented Reality yang tersedia saat ini.</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Super Admin dapat menambahkan kotak gambar AR melalui Dashboard Admin.</p>
+          </div>`;
+        return;
+      }
+
+      if (items.length === 1) grid.className = 'grid grid-cols-1 max-w-xs mx-auto gap-5';
+      else if (items.length === 2) grid.className = 'grid grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-5';
+      else if (items.length === 3) grid.className = 'grid grid-cols-1 sm:grid-cols-3 max-w-4xl mx-auto gap-5';
+      else if (items.length === 4) grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-5';
+      else grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5';
+
+      grid.innerHTML = items.map((found, idx) => {
+        const slotNum = idx + 1;
+        const safeSrc = imgUrl(found.img, false);
+        const label = found.title || ('Edukasi AR #' + slotNum);
+        return `
+          <div onclick="openArPreview('${esc(safeSrc)}', '${esc(label)}')" class="group cursor-pointer rounded-2xl bg-white dark:bg-[#102017] border-2 border-green-200/90 dark:border-green-800 hover:border-leaf shadow-sm hover:shadow-md hover:-translate-y-1 transition overflow-hidden flex flex-col">
+            <div class="aspect-[3/4] bg-white dark:bg-[#0d1912] p-2.5 flex items-center justify-center overflow-hidden">
+              <img src="${esc(safeSrc)}" onerror="handleImgError(this, false)" alt="${esc(label)}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition duration-300">
+            </div>
+            <div class="px-3 py-2.5 bg-green-50/70 dark:bg-green-950/50 border-t border-green-100 dark:border-green-900 text-center">
+              <p class="text-xs font-bold text-pine dark:text-green-300 line-clamp-1">${esc(label)}</p>
+              <span class="text-[10px] text-leaf dark:text-green-400 font-medium">Klik untuk perbesar</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openArPreview(src, title) {
+      const img = document.getElementById('ar-prev-img');
+      delete img.dataset.fallbackApplied;
+      img.src = src;
+      document.getElementById('ar-prev-title').innerText = title || 'Gambar Marker AR';
+      document.getElementById('modal-ar-preview').classList.remove('hidden');
+    }
+
+    function initAdminArPanel(resetFromServer) {
+      if (!session?.isSuper) return;
+      const s = hubData.settings || {};
+      const titleInp = document.getElementById('ar-adm-title');
+      const descInp = document.getElementById('ar-adm-desc');
+      if (titleInp) titleInp.value = s.AREdukasiTitle || 'Edukasi Interaktif Augmented Reality (AR)';
+      if (descInp) descInp.value = s.AREdukasiDesc || 'Halaman ini merupakan media edukasi interaktif Findimar Ecosystem berbasis teknologi Augmented Reality. Pilih dan arahkan kamera perangkat Anda pada gambar marker di bawah ini setelah menekan tombol Mulai Scan untuk mempelajari informasi secara visual 3D.';
+
+      if (resetFromServer || !adminArSlots.length) {
+        const saved = getArItemsList();
+        adminArSlots = saved.length
+          ? saved.map((x, idx) => ({ id: x.id || '', slot: idx + 1, title: x.title || '', img: x.img || '', fileId: x.fileId || '', saved: true }))
+          : [{ id: '', slot: 1, title: '', img: '', fileId: '', saved: false }];
+      }
+      renderAdminArSlots();
+    }
+
+    function syncArDraftInputsToState() {
+      adminArSlots.forEach((item, idx) => {
+        const tInp = document.getElementById('ar-slot-title-' + idx);
+        const uInp = document.getElementById('ar-slot-url-' + idx);
+        if (tInp) item.title = tInp.value;
+        if (uInp) item.img = uInp.value;
+      });
+    }
+
+    function renderAdminArSlots() {
+      const wrap = document.getElementById('ar-admin-slots');
+      const countLbl = document.getElementById('ar-slot-count-label');
+      if (countLbl) countLbl.innerText = adminArSlots.length;
+      if (!wrap) return;
+
+      wrap.innerHTML = adminArSlots.map((item, idx) => {
+        const num = idx + 1;
+        const hasImg = Boolean(item.img && String(item.img).trim() !== '');
+        const previewSrc = hasImg ? imgUrl(item.img, false) : FALLBACK_PROD_SVG;
+        return `
+          <div id="ar-slot-card-${idx}" class="p-4 rounded-2xl border border-green-200 dark:border-green-800 bg-white dark:bg-[#102017] space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-oswald text-base font-bold text-pine dark:text-green-300 uppercase">Kotak AR #${num}</span>
+                ${item.saved
+                  ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-forest text-[10px] font-bold">Tersimpan</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[10px] font-semibold">Draf</span>'}
+              </div>
+              <button type="button" onclick="removeArBoxSlot(${idx})" class="text-red-600 dark:text-red-400 font-bold hover:underline">Hapus Kotak</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <img id="ar-slot-prev-${idx}" src="${esc(previewSrc)}" onerror="handleImgError(this, false)" class="w-16 h-20 rounded-xl object-contain border border-green-100 bg-white p-1 shrink-0" alt="Kotak ${num}">
+              <div class="flex-1 space-y-2">
+                <input id="ar-slot-title-${idx}" type="text" value="${esc(item.title || '')}" placeholder="Judul / keterangan gambar (opsional)" class="w-full border rounded-lg p-2 bg-white">
+                <input id="ar-slot-file-${idx}" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewLocalArFile(this, ${idx})" class="w-full border rounded-lg p-1.5 bg-white text-[11px]">
+              </div>
+            </div>
+            <input id="ar-slot-url-${idx}" type="text" value="${esc(item.img || '')}" oninput="previewArUrlInput(this, ${idx})" placeholder="Atau tempel URL gambar / link Google Drive" class="w-full border rounded-lg p-2 bg-white text-[11px]">
+            <button id="btn-save-ar-slot-${idx}" type="button" onclick="saveArSlot(${idx})" class="btn-primary w-full py-2 text-xs">Simpan Kotak #${num}</button>
+          </div>`;
+      }).join('');
+    }
+
+    function addArBoxSlot() {
+      if (!session?.isSuper) return;
+      syncArDraftInputsToState();
+      const newIdx = adminArSlots.length;
+      adminArSlots.push({ id: '', slot: newIdx + 1, title: '', img: '', fileId: '', saved: false });
+      renderAdminArSlots();
+      const newCard = document.getElementById('ar-slot-card-' + newIdx);
+      if (newCard) {
+        newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const inp = document.getElementById('ar-slot-title-' + newIdx);
+        if (inp) inp.focus();
+      }
+    }
+
+    function previewLocalArFile(inputEl, idx) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const prev = document.getElementById('ar-slot-prev-' + idx);
+        if (prev) {
+          delete prev.dataset.fallbackApplied;
+          prev.src = reader.result;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewArUrlInput(inputEl, idx) {
+      const prev = document.getElementById('ar-slot-prev-' + idx);
+      if (prev) {
+        delete prev.dataset.fallbackApplied;
+        prev.src = inputEl.value.trim() ? imgUrl(inputEl.value, false) : FALLBACK_PROD_SVG;
+      }
+    }
+
+    function compressImageDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          callback(canvas.toDataURL(outMime, 0.88));
+        };
+        img.onerror = () => callback(e.target.result);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveArEduText() {
+      if (!session?.isSuper) return notify('Fitur ini khusus Super Admin.');
+      const btn = document.getElementById('btn-save-ar-text');
+      const title = document.getElementById('ar-adm-title').value.trim();
+      const desc = document.getElementById('ar-adm-desc').value.trim();
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      callServer('saveArEducationText', [session.token, { title, desc }], r => {
+        btn.disabled = false; btn.innerText = 'Simpan Teks Edukasi';
+        notify(r?.pesan || 'Selesai.');
+        if (r?.success) {
+          hubData.settings.AREdukasiTitle = title;
+          hubData.settings.AREdukasiDesc = desc;
+          renderArPage();
+        }
+      }, err => {
+        btn.disabled = false; btn.innerText = 'Simpan Teks Edukasi';
+        notify(err?.message || 'Gagal menyimpan.');
+      });
+    }
+
+    function saveArSlot(idx) {
+      if (!session?.isSuper) return notify('Fitur ini khusus Super Admin.');
+      syncArDraftInputsToState();
+      const slotObj = adminArSlots[idx] || {};
+      const slotNum = idx + 1;
+      const btn = document.getElementById('btn-save-ar-slot-' + idx);
+      const fileInp = document.getElementById('ar-slot-file-' + idx);
+      const file = fileInp && fileInp.files && fileInp.files[0];
+      const title = document.getElementById('ar-slot-title-' + idx).value.trim();
+      const imageUrl = document.getElementById('ar-slot-url-' + idx).value.trim();
+
+      if (!file && !imageUrl) {
+        return notify('Pilih file gambar untuk diupload atau masukkan URL gambar terlebih dahulu.');
+      }
+
+      btn.disabled = true; btn.innerText = 'Mengupload & Menyimpan...';
+      const sendPayload = dataUrl => {
+        callServer('saveArSlotItem', [session.token, { id: slotObj.id || '', slot: slotNum, title, imageUrl, dataUrl }], r => {
+          btn.disabled = false; btn.innerText = 'Simpan Kotak #' + slotNum;
+          notify(r?.pesan || 'Selesai.');
+          if (r?.success) {
+            hubData.settings.ARItemsJSON = JSON.stringify(r.items || []);
+            const unsavedDrafts = adminArSlots.filter((x, i) => i !== idx && !x.saved);
+            const savedList = getArItemsList().map((x, i) => ({
+              id: x.id || '', slot: i + 1, title: x.title || '', img: x.img || '', fileId: x.fileId || '', saved: true
+            }));
+            adminArSlots = savedList.concat(unsavedDrafts);
+            renderArPage();
+            renderAdminArSlots();
+          }
+        }, err => {
+          btn.disabled = false; btn.innerText = 'Simpan Kotak #' + slotNum;
+          notify(err?.message || 'Gagal menyimpan gambar.');
+        });
+      };
+
+      if (file) compressImageDataUrl(file, sendPayload);
+      else sendPayload('');
+    }
+
+    function removeArBoxSlot(idx) {
+      if (!session?.isSuper) return notify('Fitur ini khusus Super Admin.');
+      syncArDraftInputsToState();
+      const slotObj = adminArSlots[idx];
+      if (!slotObj) return;
+      const slotNum = idx + 1;
+
+      if (!slotObj.saved) {
+        adminArSlots.splice(idx, 1);
+        renderAdminArSlots();
+        return;
+      }
+
+      if (!confirm('Hapus Kotak AR #' + slotNum + ' beserta gambarnya?')) return;
+      callServer('deleteArSlotItem', [session.token, slotObj.id || slotObj.slot || slotNum], r => {
+        notify(r?.pesan || 'Dihapus.');
+        if (r?.success) {
+          hubData.settings.ARItemsJSON = JSON.stringify(r.items || []);
+          const unsavedDrafts = adminArSlots.filter(x => !x.saved);
+          const savedList = getArItemsList().map((x, i) => ({
+            id: x.id || '', slot: i + 1, title: x.title || '', img: x.img || '', fileId: x.fileId || '', saved: true
+          }));
+          adminArSlots = savedList.concat(unsavedDrafts);
+          renderArPage();
+          renderAdminArSlots();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDarkMode();
+      quill = new Quill('#quill-editor', { theme:'snow' });
+      renderMateriVideos();
+      if (document.getElementById('p-weight-rows') && !document.querySelector('#p-weight-rows [data-weight-row]')) addProductWeightRow();
+      loadHub();
+    });
+  </script>
+<script src="/menuhub.js"></script>
+
+<script>
+(function () {
+  'use strict';
+  var previousSpaPage = 'page-hub-home';
+
+  function activeSpaPageId() {
+    var active = document.querySelector('.spa-page.active');
+    return active ? active.id : '';
+  }
+
+  var originalNavigateTo = window.navigateTo;
+  if (typeof originalNavigateTo === 'function') {
+    window.navigateTo = function (pageId) {
+      var current = activeSpaPageId();
+      if (current && current !== pageId) previousSpaPage = current;
+      return originalNavigateTo.apply(this, arguments);
+    };
+  }
+
+  window.fdmGoBack = function () {
+    var current = activeSpaPageId();
+    var target = previousSpaPage;
+    if (!target || target === current || !document.getElementById(target)) {
+      target = (current === 'page-checkout') ? 'page-cart' :
+               (current === 'page-login' || current === 'page-admin') ? 'page-hub-home' :
+               'page-mitra-list';
+    }
+    if (typeof window.navigateTo === 'function') window.navigateTo(target);
+    else if (typeof navigateTo === 'function') navigateTo(target);
+  };
+
+  function addBackButtons() {
+    document.querySelectorAll('.spa-page').forEach(function (page) {
+      // Halaman detail produk sudah memiliki tombol khusus "Kembali ke Katalog Desa".
+      // Jangan tambahkan tombol generik di halaman ini agar tidak muncul dua tombol.
+      if (page.id === 'page-hub-home' || page.id === 'page-product-detail' ||
+          page.querySelector('[data-fdm-back-button]')) return;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('data-fdm-back-button', '1');
+      button.className = 'btn-outline inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm mb-5';
+      button.innerHTML = '<span aria-hidden="true">←</span><span>Kembali</span>';
+      button.addEventListener('click', window.fdmGoBack);
+
+      var host = page.firstElementChild || page;
+      if (host) {
+        if (host.classList && (host.classList.contains('max-w-2xl') || host.classList.contains('max-w-4xl') || host.classList.contains('max-w-5xl') || host.classList.contains('max-w-6xl') || host.classList.contains('max-w-7xl'))) {
+          host.insertBefore(button, host.firstChild);
+        } else {
+          host.insertBefore(button, host.firstChild);
+        }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addBackButtons);
+  } else {
+    addBackButtons();
+  }
+})();
+</script>
+
+</body>
+</html>
