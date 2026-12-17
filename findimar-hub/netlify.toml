@@ -1,7 +1,30 @@
 # Konfigurasi Netlify — website statis, tanpa proses build
+# Di Netlify: Base directory = findimar-hub (jika file ini ada di dalam folder findimar-hub)
 [build]
   publish = "public"
   command = ""
+
+# File JS dipanggil dengan alamat relatif, jadi di link /desa/genjahan
+# browser memintanya dari /desa/... — arahkan ke file aslinya.
+[[redirects]]
+  from = "/desa/:slug/:file"
+  to = "/:file"
+  status = 200
+
+[[redirects]]
+  from = "/desa/config.js"
+  to = "/config.js"
+  status = 200
+
+[[redirects]]
+  from = "/desa/api.js"
+  to = "/api.js"
+  status = 200
+
+[[redirects]]
+  from = "/desa/menuhub.js"
+  to = "/menuhub.js"
+  status = 200
 
 # Link cantik per desa: https://namasitus.netlify.app/desa/genjahan
 [[redirects]]
